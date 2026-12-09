@@ -20,7 +20,6 @@ import logging
 import unittest
 
 import numpy as np
-import tensorflow as tf
 
 from art.attacks.evasion.projected_gradient_descent.projected_gradient_descent import (
     ProjectedGradientDescent,
