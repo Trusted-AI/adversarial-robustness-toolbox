@@ -166,7 +166,8 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
 
         x = random_sphere(1, 10000, 1, np.inf)
-        self.assertTrue(np.abs(np.max(np.abs(x), axis=1) - 1.0) < 1e-2)
+        max_abs_deviation = np.max(np.abs(np.max(np.abs(x), axis=1) - 1.0))
+        self.assertLess(max_abs_deviation, 1e-2)
 
     def test_uniform_sample_from_sphere_or_ball(self):
         x = uniform_sample_from_sphere_or_ball(nb_points=10, nb_dims=10, radius=1, sample_space="ball", norm=1)
