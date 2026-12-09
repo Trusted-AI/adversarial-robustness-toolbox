@@ -57,7 +57,7 @@ class TestDecisionTreeAttack(TestBase):
         attack = DecisionTreeAttack(clf_art, verbose=False)
         adv = attack.generate(self.X[:25])
         # all crafting should succeed
-        self.assertTrue(np.sum(clf.predict(adv) == clf.predict(self.X[:25])) == 0)
+        self.assertEqual(np.sum(clf.predict(adv) == clf.predict(self.X[:25])), 0)
         targets = np.array([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9])
         adv = attack.generate(self.X[:25], targets)
         # all targeted crafting should succeed as well
