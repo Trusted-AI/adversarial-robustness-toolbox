@@ -65,7 +65,7 @@ classifier = TensorFlowV2Classifier(
     optimizer=optimizer,
     nb_classes=10,
     input_shape=(28, 28, 1),
-    clip_values=(0, 1),
+    clip_values=(min_pixel_value, max_pixel_value),
 )
 
 # Step 4: Train the ART classifier
