@@ -486,7 +486,7 @@ class TestWasserstein(TestBase):
         x = np.random.normal(size=(1, 3, 33, 32))
         x_adv = attack.generate(x)
 
-        self.assertTrue(x_adv.shape == x.shape)
+        self.assertEqual(x_adv.shape, x.shape)
 
     def test_check_params(self):
 
