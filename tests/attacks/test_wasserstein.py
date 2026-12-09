@@ -420,7 +420,7 @@ class TestWasserstein(TestBase):
         train_success_rate = (
             np.sum(np.argmax(train_y_pred, axis=1) != np.argmax(classifier.predict(x_train), axis=1)) / y_train.shape[0]
         )
-        self.assertTrue(train_success_rate >= base_success_rate)
+        self.assertGreaterEqual(train_success_rate, base_success_rate)
 
         test_success_rate = (
             np.sum(np.argmax(test_y_pred, axis=1) != np.argmax(classifier.predict(x_test), axis=1)) / y_test.shape[0]
