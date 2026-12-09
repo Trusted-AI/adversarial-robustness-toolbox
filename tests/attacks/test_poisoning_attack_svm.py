@@ -138,7 +138,14 @@ class TestSVMAttack(unittest.TestCase):
         model = NuSVC()
         with self.assertRaises(TypeError):
             _ = PoisoningAttackSVM(
-                classifier=model, step=0.01, eps=1.0, x_train=x_train, y_train=y_train, x_val=x_test, y_val=y_test
+                classifier=model,
+                step=0.01,
+                eps=1.0,
+                x_train=x_train,
+                y_train=y_train,
+                x_val=x_test,
+                y_val=y_test,
+                max_iter=100,
             )
 
     def test_SVC_kernels(self):
