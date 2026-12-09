@@ -467,7 +467,8 @@ def test_yolov8_training_data_format():
     for batch_size in batch_sizes:
         for box_count in box_counts:
             x = torch.zeros((batch_size, 3, 416, 416))
-            targets = torch.tensor([[0.0000, 20.0000, 0.7738, 0.3919, 0.4525, 0.7582]] * batch_size)
+            target_row = [0.0000, 20.0000, 0.7738, 0.3919, 0.4525, 0.7582]
+            targets = torch.tensor([target_row] * (batch_size * box_count))
             losses = wrapper(x, targets)
 
             # Verify loss structure
