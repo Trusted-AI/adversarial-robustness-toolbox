@@ -22,7 +22,6 @@ import os
 import shutil
 import tempfile
 from typing import Dict, List, TYPE_CHECKING, Union
-import warnings
 
 import numpy as np
 import pytest
