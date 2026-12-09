@@ -61,7 +61,7 @@ class TestDecisionTreeAttack(TestBase):
         targets = np.array([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9])
         adv = attack.generate(self.X[:25], targets)
         # all targeted crafting should succeed as well
-        self.assertTrue(np.sum(clf.predict(adv) == targets) == 25.0)
+        self.assertEqual(np.sum(clf.predict(adv) == targets), 25.0)
         # Check that X has not been modified by attack and classifier
         self.assertAlmostEqual(float(np.max(np.abs(x_original - self.X))), 0.0, delta=0.00001)
 
