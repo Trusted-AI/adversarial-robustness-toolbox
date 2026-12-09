@@ -1403,7 +1403,7 @@ class DifferentialEvolutionSolver:  # pragma: no cover
         for index in np.where((trial < 0) | (trial > 1))[0]:
             trial[index] = self.random_number_generator.rand()
 
-    def _mutate(self, candidate):  # pylint: disable=inconsistent-return-statements
+    def _mutate(self, candidate):
         """
         create a trial vector based on a mutation strategy
         """
@@ -1437,6 +1437,8 @@ class DifferentialEvolutionSolver:  # pragma: no cover
                 i += 1
 
             return trial
+
+        return trial
 
     def _best1(self, samples):
         """
