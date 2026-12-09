@@ -49,7 +49,7 @@ def build_model(input_shape=(32, 32, 3), nb_classes=10):
 
 
 # Load data and normalize
-(x_train, y_train), (x_test, y_test), min_, max_ = load_cifar10()
+(x_train, y_train), (x_test, y_test), min_, _unused_max = load_cifar10()
 
 # Build a Keras image augmentation object and wrap it in ART
 batch_size = 50
