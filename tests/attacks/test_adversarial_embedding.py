@@ -82,7 +82,7 @@ class TestAdversarialEmbedding(unittest.TestCase):
         self.assertEqual(bd.shape, (len(x_train), 2))
 
         # Assert successful cloning of classifier model
-        self.assertTrue(classifier is not krc)
+        self.assertIsNot(classifier, krc)
 
         emb_attack2 = PoisoningAttackAdversarialEmbedding(krc, backdoor, 2, [(target, target2)])
         _ = emb_attack2.poison_estimator(x_train, y_train, nb_epochs=NB_EPOCHS)
