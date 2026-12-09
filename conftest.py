@@ -839,6 +839,7 @@ def fix_get_rcnn():
 
     class DummyObjectDetector(ObjectDetectorMixin, LossGradientsMixin, BaseEstimator):
         def __init__(self):
+            super().__init__()
             self._clip_values = (0, 1)
             self.channels_first = False
             self._input_shape = None
