@@ -258,9 +258,9 @@ class AdversarialTexturePyTorch(EvasionAttack):
 
         image_mask_np = np.ones((self.patch_height, self.patch_width))
 
-        image_mask_np = np.expand_dims(image_mask_np, axis=2)
-        image_mask_np = np.broadcast_to(image_mask_np, self.patch_shape)
-        image_mask = torch.Tensor(np.array(image_mask_np)).to(self.estimator.device)
+        image_mask_np_3d = np.expand_dims(image_mask_np, axis=2)
+        image_mask_np_3d = np.broadcast_to(image_mask_np_3d, self.patch_shape)
+        image_mask = torch.Tensor(np.array(image_mask_np_3d)).to(self.estimator.device)
         image_mask = torch.stack([image_mask] * nb_samples, dim=0)
         return image_mask
 
