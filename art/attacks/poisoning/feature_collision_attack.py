@@ -289,4 +289,6 @@ def tensor_norm(tensor, norm_type: float | str = 2):  # pylint: disable=inconsis
     if tensor_type in torch_tensor_types:  # pragma: no cover
         import torch
 
-        return torch.norm
+        return torch.norm(tensor, p=norm_type)
+
+    return None
