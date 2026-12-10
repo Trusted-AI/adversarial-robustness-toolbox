@@ -62,7 +62,7 @@ class TestGPyGaussianProcessClassifier(TestBase):
         )
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * 10.0
         # output for random points should be 0.5 (as classifier is uncertain)
-        self.assertTrue(np.sum(self.classifier.predict(outlier).flatten() == 0.5) == 6.0)
+        self.assertEqual(np.sum(self.classifier.predict(outlier).flatten() == 0.5), 6.0)
 
     def test_predict_unc(self):
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * (np.max(self.x_test_iris.flatten()) * 10.0)
