@@ -51,7 +51,6 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from art.estimators.classification import ClassifierMixin
 from art.estimators.estimator import BaseEstimator
 from art.utils import get_labels_np_array
 
