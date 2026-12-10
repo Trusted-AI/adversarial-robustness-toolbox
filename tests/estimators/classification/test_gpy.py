@@ -67,11 +67,11 @@ class TestGPyGaussianProcessClassifier(TestBase):
     def test_predict_unc(self):
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * (np.max(self.x_test_iris.flatten()) * 10.0)
         # uncertainty should increase as we go deeper into data
-        self.assertTrue(
+        self.assertEqual(
             np.mean(
                 self.classifier.predict_uncertainty(outlier) > self.classifier.predict_uncertainty(self.x_test_iris[:3])
-            )
-            == 1.0
+            ),
+            1.0,
         )
 
     def test_loss_gradient(self):
