@@ -65,7 +65,7 @@ types-setuptools==80.9.0.20250822
 typing_extensions>=4.0
 
 # other
-requests~=2.32.5
+requests~=2.34.2
 
 # ART
 -e .
