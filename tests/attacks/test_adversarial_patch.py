@@ -21,7 +21,6 @@ import unittest
 
 import keras
 import numpy as np
-import tensorflow as tf
 
 from art.attacks.evasion.adversarial_patch.adversarial_patch import (
     AdversarialPatch,
