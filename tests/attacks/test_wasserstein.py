@@ -420,7 +420,7 @@ class TestWasserstein(TestBase):
         train_success_rate = (
             np.sum(np.argmax(train_y_pred, axis=1) != np.argmax(classifier.predict(x_train), axis=1)) / y_train.shape[0]
         )
-        self.assertTrue(train_success_rate >= base_success_rate)
+        self.assertGreaterEqual(train_success_rate, base_success_rate)
 
         test_success_rate = (
             np.sum(np.argmax(test_y_pred, axis=1) != np.argmax(classifier.predict(x_test), axis=1)) / y_test.shape[0]
@@ -486,7 +486,7 @@ class TestWasserstein(TestBase):
         x = np.random.normal(size=(1, 3, 33, 32))
         x_adv = attack.generate(x)
 
-        self.assertTrue(x_adv.shape == x.shape)
+        self.assertEqual(x_adv.shape, x.shape)
 
     def test_check_params(self):
 

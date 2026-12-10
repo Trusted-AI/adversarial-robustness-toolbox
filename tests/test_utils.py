@@ -160,7 +160,7 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(np.all(np.abs(x) < 0.5))
 
         x = random_sphere(1, 10000, 1, 1)
-        self.assertTrue(np.abs(np.sum(np.abs(x), axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.sum(np.abs(x), axis=1) - 1.0)[0], 1e-2)
 
         x = random_sphere(1, 10000, 1, 2)
         self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
@@ -191,10 +191,11 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(np.abs(np.sum(np.abs(x), axis=1) - 1.0) < 1e-2)
 
         x = uniform_sample_from_sphere_or_ball(nb_points=1, nb_dims=10000, radius=1, sample_space="ball", norm=2)
-        self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.linalg.norm(x, axis=1) - 1.0), 1e-2)
 
         x = uniform_sample_from_sphere_or_ball(nb_points=1, nb_dims=10000, radius=1, sample_space="ball", norm=np.inf)
-        self.assertTrue(np.abs(np.max(np.abs(x), axis=1) - 1.0) < 1e-2)
+        deviation = np.abs(np.max(np.abs(x), axis=1)[0] - 1.0)
+        self.assertLess(deviation, 1e-2)
 
     def test_to_categorical(self):
         y = np.array([3, 1, 4, 1, 5, 9])

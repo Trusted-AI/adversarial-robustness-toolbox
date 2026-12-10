@@ -78,9 +78,9 @@ class TestGaussianAugmentation(unittest.TestCase):
         with self.assertRaises(ValueError) as context:
             _ = GaussianAugmentation(augmentation=True, apply_fit=False, apply_predict=True)
 
-        self.assertTrue(
-            "If `augmentation` is `True`, then `apply_fit` must be `True` and `apply_predict`"
-            " must be `False`." in str(context.exception)
+        self.assertIn(
+            "If `augmentation` is `True`, then `apply_fit` must be `True` and `apply_predict`" " must be `False`.",
+            str(context.exception),
         )
         with self.assertRaises(ValueError) as context:
             _ = GaussianAugmentation(augmentation=True, apply_fit=False, apply_predict=False)
