@@ -283,12 +283,12 @@ class PixelThreshold(EvasionAttack):
             predictions = self.estimator.predict(adv)[:, target_class]
             return predictions if not self.targeted else 1 - predictions
 
-        def callback_fn(x, convergence=None):  # pylint: disable=inconsistent-return-statements,unused-argument
+        def callback_fn(x, convergence=None):  # pylint: disable=unused-argument
             if self.es == 0:
                 if self._attack_success(x.result[0], image, target_class):
                     raise CMAEarlyStoppingException("Attack Completed :) Earlier than expected")
-            else:
-                return self._attack_success(x, image, target_class)
+                return False
+            return self._attack_success(x, image, target_class)
 
         if self.es == 0:
             from cma import CMAOptions
