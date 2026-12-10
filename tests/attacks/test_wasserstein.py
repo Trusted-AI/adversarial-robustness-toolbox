@@ -425,7 +425,7 @@ class TestWasserstein(TestBase):
         test_success_rate = (
             np.sum(np.argmax(test_y_pred, axis=1) != np.argmax(classifier.predict(x_test), axis=1)) / y_test.shape[0]
         )
-        self.assertTrue(test_success_rate >= base_success_rate)
+        self.assertGreaterEqual(test_success_rate, base_success_rate)
 
     def test_unsquared_images(self):
         from art.estimators.classification.classifier import (
