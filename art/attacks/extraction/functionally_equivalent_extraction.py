@@ -448,9 +448,9 @@ if __name__ == "__main__":
     batch_size = 10
     number_classes = 10
     epochs = 100
-    img_rows = 28
-    img_cols = 28
-    number_channels = 1
+    _unused_img_rows = 28
+    _unused_img_cols = 28
+    _unused_number_channels = 1
 
     # Load and reshape data
     (x_train, y_train), (x_test, y_test) = mnist.load_data()
