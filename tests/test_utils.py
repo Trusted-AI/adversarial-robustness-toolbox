@@ -163,7 +163,7 @@ class TestUtils(unittest.TestCase):
         self.assertLess(np.abs(np.sum(np.abs(x), axis=1) - 1.0)[0], 1e-2)
 
         x = random_sphere(1, 10000, 1, 2)
-        self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.linalg.norm(x, axis=1)[0] - 1.0), 1e-2)
 
         x = random_sphere(1, 10000, 1, np.inf)
         self.assertTrue(np.abs(np.max(np.abs(x), axis=1) - 1.0) < 1e-2)
