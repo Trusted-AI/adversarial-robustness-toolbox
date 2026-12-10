@@ -62,33 +62,33 @@ class TestGPyGaussianProcessClassifier(TestBase):
         )
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * 10.0
         # output for random points should be 0.5 (as classifier is uncertain)
-        self.assertTrue(np.sum(self.classifier.predict(outlier).flatten() == 0.5) == 6.0)
+        self.assertEqual(np.sum(self.classifier.predict(outlier).flatten() == 0.5), 6.0)
 
     def test_predict_unc(self):
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * (np.max(self.x_test_iris.flatten()) * 10.0)
         # uncertainty should increase as we go deeper into data
-        self.assertTrue(
+        self.assertEqual(
             np.mean(
                 self.classifier.predict_uncertainty(outlier) > self.classifier.predict_uncertainty(self.x_test_iris[:3])
-            )
-            == 1.0
+            ),
+            1.0,
         )
 
     def test_loss_gradient(self):
         grads = self.classifier.loss_gradient(self.x_test_iris[0:1], self.y_test_iris_binary[0:1])
         # grads with given seed should be [[-2.25244234e-11 -5.63282695e-11  1.74214328e-11 -1.21877914e-11]]
         # we test roughly: amount of positive/negative and largest gradient
-        self.assertTrue(np.sum(grads < 0.0) == 3.0)
-        self.assertTrue(np.sum(grads > 0.0) == 1.0)
-        self.assertTrue(np.argmax(grads) == 2)
+        self.assertEqual(np.sum(grads < 0.0), 3.0)
+        self.assertEqual(np.sum(grads > 0.0), 1.0)
+        self.assertEqual(np.argmax(grads), 2)
 
     def test_class_gradient(self):
         grads = self.classifier.class_gradient(self.x_test_iris[0:1], int(self.y_test_iris_binary[0:1]))
         # grads with given seed should be [[[2.25244234e-11  5.63282695e-11 -1.74214328e-11  1.21877914e-11]]]
         # we test roughly: amount of positive/negative and largest gradient
-        self.assertTrue(np.sum(grads < 0.0) == 1.0)
-        self.assertTrue(np.sum(grads > 0.0) == 3.0)
-        self.assertTrue(np.argmax(grads) == 1)
+        self.assertEqual(np.sum(grads < 0.0), 1.0)
+        self.assertEqual(np.sum(grads > 0.0), 3.0)
+        self.assertEqual(np.argmax(grads), 1)
 
 
 if __name__ == "__main__":
