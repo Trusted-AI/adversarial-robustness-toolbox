@@ -336,26 +336,6 @@ def test_end_to_end_equivalence(art_warning, fix_get_mnist_data, fix_get_cifar10
             verbose=False,
         )
 
-        head = {
-            "weight": torch.tensor(
-                np.load(
-                    os.path.join(
-                        os.path.dirname(os.path.dirname(__file__)),
-                        "../../utils/resources/models/certification/smooth_vit/head_weight.npy",
-                    )
-                )
-            ).to(device),
-            "bias": torch.tensor(
-                np.load(
-                    os.path.join(
-                        os.path.dirname(os.path.dirname(__file__)),
-                        "../../utils/resources/models/certification/smooth_vit/head_bias.npy",
-                    )
-                )
-            ).to(device),
-        }
-        art_model.model.head.load_state_dict(head)
-
         if ablation == "column":
             ablator = ColumnAblatorPyTorch(
                 ablation_size=4,
