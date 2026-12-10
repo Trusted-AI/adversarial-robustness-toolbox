@@ -24,7 +24,6 @@ This module implements the ObjectSeeker certifiably robust defense.
 from __future__ import annotations
 
 import logging
-import sys
 from typing import TYPE_CHECKING, Literal
 
 import numpy as np
