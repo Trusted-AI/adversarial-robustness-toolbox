@@ -154,6 +154,7 @@ class AutoConjugateGradient(EvasionAttack):
                     def __call__(self, y_true: tf.Tensor, y_pred: tf.Tensor, *args, **kwargs) -> tf.Tensor:
                         raise NotImplementedError
 
+                _loss_object_tf = None
                 if loss_type == "cross_entropy":
 
                     class CrossEntropyLossV2(TensorFlowV2Loss):
@@ -227,6 +228,9 @@ class AutoConjugateGradient(EvasionAttack):
                             raise NotImplementedError()
 
                     _loss_object_tf = DifferenceLogitsRatioTensorFlowV2()
+
+                if _loss_object_tf is None:
+                    raise ValueError(f"Unsupported loss_type for TensorFlowV2Classifier: {loss_type}")
 
                 estimator_acg = TensorFlowV2Classifier(
                     model=estimator.model,
