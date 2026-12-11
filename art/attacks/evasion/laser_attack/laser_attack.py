@@ -269,7 +269,7 @@ class LaserBeam(AdversarialObject):
             return LaserBeam.from_numpy(self.to_numpy() * other)
         if isinstance(other, list):
             return LaserBeam.from_numpy(self.to_numpy() * np.array(other))
-        raise TypeError("Not accepted value.")
+        return NotImplemented
 
     def __rmul__(self, other) -> LaserBeam:
         return self * other
