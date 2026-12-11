@@ -21,7 +21,6 @@ import unittest
 from os.path import dirname, join
 
 import numpy as np
-import tensorflow as tf
 from tensorflow.keras.models import load_model
 
 from art.attacks.extraction.functionally_equivalent_extraction import (
