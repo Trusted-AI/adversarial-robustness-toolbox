@@ -22,7 +22,6 @@ This module implements the fast generalized subset scan based detector.
 from __future__ import annotations
 
 import logging
-import sys
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 import numpy as np
