@@ -259,8 +259,6 @@ class BFGSB:  # pragma: no cover
                 else:
                     if dk * alpha < temp2:
                         temp1 = temp2 / dk
-                    else:
-                        temp2 = u[i] - x_cp[i]
             else:
                 temp2 = u[i] - x_cp[i]
                 if temp1 <= 0:
