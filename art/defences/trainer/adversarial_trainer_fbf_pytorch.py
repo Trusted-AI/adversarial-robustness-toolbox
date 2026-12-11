@@ -210,7 +210,7 @@ class AdversarialTrainerFBFPyTorch(AdversarialTrainerFBF):
             raise ValueError("Optimizer of classifier is currently None, but is required for adversarial training.")
 
         n = x_batch.shape[0]
-        m = np.prod(x_batch.shape[1:]).item()
+        m = int(np.prod(x_batch.shape[1:]))
         delta = random_sphere(n, m, self._eps, np.inf).reshape(x_batch.shape).astype(ART_NUMPY_DTYPE)
         delta_grad = self._classifier.loss_gradient(x_batch + delta, y_batch)
         delta = np.clip(delta + 1.25 * self._eps * np.sign(delta_grad), -self._eps, +self._eps)

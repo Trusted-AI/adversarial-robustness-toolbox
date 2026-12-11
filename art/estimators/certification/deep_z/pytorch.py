@@ -147,8 +147,8 @@ class ConvertedModel(torch.nn.Module):
                  The second is the zonotope error terms/coefficients.
         """
 
-        x = np.concatenate([cent, eps])
-        x = torch.from_numpy(x.astype("float32")).to(self.device)
+        x_np = np.concatenate([cent, eps])
+        x = torch.from_numpy(x_np.astype("float32")).to(self.device)
 
         for op_num, op in enumerate(self.ops):
             # as reshapes are not modules we infer when the reshape from convolutional to dense occurs

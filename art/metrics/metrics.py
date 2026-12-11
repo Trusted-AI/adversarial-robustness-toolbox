@@ -381,7 +381,7 @@ def clever_t(
         raise ValueError("The `pool_factor` must be larger than 1.")
 
     # Some auxiliary vars
-    rand_pool_grad_set = []
+    rand_pool_grad_set: list[float] = []
     grad_norm_set = []
     dim = reduce(lambda x_, y: x_ * y, x.shape, 1)
     shape = [pool_factor * batch_size]

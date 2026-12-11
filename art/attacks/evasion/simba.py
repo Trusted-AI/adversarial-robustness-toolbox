@@ -158,7 +158,7 @@ class SimBA(EvasionAttack):
             else:
                 nb_channels = x.shape[3]
 
-            n_dims = np.prod(x[[0]].shape)
+            n_dims = int(np.prod(x[[0]].shape))
 
             if self.attack == "px":
                 if self.order == "diag":

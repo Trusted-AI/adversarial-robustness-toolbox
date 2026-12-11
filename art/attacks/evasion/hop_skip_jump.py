@@ -25,7 +25,7 @@ predictions. It is an advanced version of the Boundary attack.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from tqdm.auto import tqdm
@@ -174,6 +174,7 @@ class HopSkipJump(EvasionAttack):
 
         # Prediction from the initial adversarial examples if not None
         x_adv_init = kwargs.get("x_adv_init")
+        init_preds: np.ndarray | list[Any]
 
         if x_adv_init is not None:
             # Add mask param to the x_adv_init
@@ -591,6 +592,7 @@ class HopSkipJump(EvasionAttack):
         """
         # Generate random noise
         rnd_noise_shape = [num_eval] + list(self.estimator.input_shape)
+        rnd_noise: np.ndarray
         if self.norm == 2:
             rnd_noise = np.random.randn(*rnd_noise_shape).astype(ART_NUMPY_DTYPE)
         else:

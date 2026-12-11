@@ -145,7 +145,7 @@ class DPInstaHideTrainer(Trainer):
                 x_aug = x_batch.copy()
                 y_aug = y_batch.copy()
                 for augmentation in self.augmentations:
-                    x_aug, y_aug = augmentation(x_aug, y_aug)
+                    x_aug, y_aug = augmentation(x_aug, y_aug)  # type: ignore[assignment]
 
                 # apply additive noise
                 x_aug = self._generate_noise(x_aug)
