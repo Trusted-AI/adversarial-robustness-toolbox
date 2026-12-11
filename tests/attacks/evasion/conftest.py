@@ -71,7 +71,7 @@ def asr_dummy_estimator(framework):
         if framework == "tensorflow2":
 
             class TensorFlowV2ASRDummy(TensorFlowV2Estimator, SpeechRecognizerMixin):
-                def get_activations(self):
+                def get_activations(self, *args, **kwargs):
                     pass
 
                 def predict(self, x):
@@ -91,7 +91,7 @@ def asr_dummy_estimator(framework):
         if framework == "pytorch":
 
             class PyTorchASRDummy(PyTorchEstimator, SpeechRecognizerMixin):
-                def get_activations(self):
+                def get_activations(self, *args, **kwargs):
                     pass
 
                 def predict(self, x):
