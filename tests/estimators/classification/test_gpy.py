@@ -57,8 +57,8 @@ class TestGPyGaussianProcessClassifier(TestBase):
 
     def test_predict(self):
         # predictions should be correct
-        self.assertTrue(
-            np.mean((self.classifier.predict(self.x_test_iris[:3])[:, 0] > 0.5) == self.y_test_iris_binary[:3]) > 0.6
+        self.assertGreater(
+            np.mean((self.classifier.predict(self.x_test_iris[:3])[:, 0] > 0.5) == self.y_test_iris_binary[:3]), 0.6
         )
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * 10.0
         # output for random points should be 0.5 (as classifier is uncertain)
