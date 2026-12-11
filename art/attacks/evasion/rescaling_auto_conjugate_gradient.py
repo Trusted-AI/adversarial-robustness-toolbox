@@ -478,7 +478,6 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                 self.count_condition_1 = np.zeros(shape=(_batch_size,))
                 gradk_1 = np.zeros_like(x_k)
                 cgradk_1 = np.zeros_like(x_k)
-                cgradk = np.zeros_like(x_k)
                 gradk_1_best = np.zeros_like(x_k)
                 cgradk_1_best = np.zeros_like(x_k)
                 gradk_1_tmp = np.zeros_like(x_k)
