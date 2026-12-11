@@ -80,7 +80,7 @@ class TestGPyGaussianProcessClassifier(TestBase):
         # we test roughly: amount of positive/negative and largest gradient
         self.assertTrue(np.sum(grads < 0.0) == 3.0)
         self.assertTrue(np.sum(grads > 0.0) == 1.0)
-        self.assertTrue(np.argmax(grads) == 2)
+        self.assertEqual(np.argmax(grads), 2)
 
     def test_class_gradient(self):
         grads = self.classifier.class_gradient(self.x_test_iris[0:1], int(self.y_test_iris_binary[0:1]))
