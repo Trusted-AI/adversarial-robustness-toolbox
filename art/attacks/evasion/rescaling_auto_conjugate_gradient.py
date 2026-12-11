@@ -46,7 +46,7 @@ This module implements the 'Rescaling-ACG' attack.
 import abc
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Optional, Union
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import trange
