@@ -25,7 +25,6 @@ from __future__ import annotations
 
 import logging
 import math
-import sys
 import warnings
 from collections.abc import Callable
 from typing import TYPE_CHECKING, Any

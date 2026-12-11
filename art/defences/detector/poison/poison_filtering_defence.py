@@ -22,7 +22,6 @@ This module implements the abstract base class for all poison filtering defences
 from __future__ import annotations
 
 import abc
-import sys
 from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
