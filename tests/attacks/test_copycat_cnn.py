@@ -22,7 +22,6 @@ import unittest
 import keras
 import keras.backend as k
 import numpy as np
-import tensorflow as tf
 import torch
 from keras.layers import Conv2D, Dense, Flatten, MaxPooling2D
 from keras.models import Sequential
