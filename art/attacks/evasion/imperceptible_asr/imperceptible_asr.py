@@ -828,7 +828,7 @@ class PsychoacousticMasker:
             # find pairs of maskers that are within 0.5 bark distance of each other
             if self.bark[i_masker] - self.bark[prev_masker] < 0.5:
                 # discard the smaller masker
-                i_todelete, i_prev = (i_prev, i_prev + 1) if maskers[i_prev] < maskers[i] else (i, i_prev)
+                i_todelete, i_prev = (i_prev, i) if maskers[i_prev] < maskers[i] else (i, i_prev)
                 bark_condition[i_todelete] = False
             else:
                 i_prev = i
