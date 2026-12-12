@@ -822,8 +822,11 @@ class PsychoacousticMasker:
         bark_condition = np.ones(masker_idx.shape, dtype=bool)
         i_prev = 0
         for i in range(1, len(masker_idx)):
+            i_masker = masker_idx[i]
+            prev_masker = masker_idx[i_prev]
+
             # find pairs of maskers that are within 0.5 bark distance of each other
-            if self.bark[i] - self.bark[i_prev] < 0.5:
+            if self.bark[i_masker] - self.bark[prev_masker] < 0.5:
                 # discard the smaller masker
                 i_todelete, i_prev = (i_prev, i_prev + 1) if maskers[i_prev] < maskers[i] else (i, i_prev)
                 bark_condition[i_todelete] = False
