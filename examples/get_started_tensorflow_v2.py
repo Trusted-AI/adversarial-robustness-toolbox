@@ -13,7 +13,7 @@ from art.utils import load_mnist
 
 # Step 1: Load the MNIST dataset
 
-(x_train, y_train), (x_test, y_test), _unused_min_pixel_value, _unused_max_pixel_value = load_mnist()
+(x_train, y_train), (x_test, y_test), min_pixel_value, max_pixel_value = load_mnist()
 
 # Step 2: Create the model
 

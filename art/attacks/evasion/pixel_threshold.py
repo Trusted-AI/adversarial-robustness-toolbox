@@ -32,7 +32,6 @@ from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 import scipy
-from packaging.version import parse
 from scipy._lib._util import check_random_state
 from scipy.optimize import OptimizeResult, minimize
 from six import string_types

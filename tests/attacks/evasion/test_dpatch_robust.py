@@ -19,7 +19,6 @@ import logging
 
 import numpy as np
 import pytest
-from tqdm.std import TqdmTypeError
 
 from art.attacks.evasion import RobustDPatch
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin

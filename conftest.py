@@ -21,7 +21,7 @@ import logging
 import os
 import shutil
 import tempfile
-from typing import Dict, List, TYPE_CHECKING, Union
+from typing import Dict, List, Union
 
 import numpy as np
 import pytest
