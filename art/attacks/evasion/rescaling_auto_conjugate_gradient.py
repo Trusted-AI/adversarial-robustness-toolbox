@@ -482,7 +482,6 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                 gradk_1_best = np.zeros_like(x_k)
                 cgradk_1_best = np.zeros_like(x_k)
                 gradk_1_tmp = np.zeros_like(x_k)
-                cgradk_1_tmp = np.zeros_like(x_k)
 
                 for k_iter in trange(self.max_iter, desc="ReACG - iteration", leave=False, disable=not self.verbose):
 
