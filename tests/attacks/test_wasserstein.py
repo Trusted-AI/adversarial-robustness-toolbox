@@ -461,7 +461,7 @@ class TestWasserstein(TestBase):
             def predict(self, x, batch_size=1):
                 return np.array([[0, 1, 0, 0, 0, 0, 0, 0, 0, 0]])
 
-            def get_activations(self):
+            def get_activations(self, x, layer, batch_size, framework=False):
                 return None
 
             def save(self):
