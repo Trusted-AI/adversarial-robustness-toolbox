@@ -452,7 +452,7 @@ class TestWasserstein(TestBase):
             def class_gradient(self, x, label=None, training_mode=False, **kwargs):
                 return None
 
-            def fit(self):
+            def fit(self, x, y, **kwargs):
                 pass
 
             def loss_gradient(self, x, y):
