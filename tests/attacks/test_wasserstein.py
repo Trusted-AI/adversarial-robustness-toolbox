@@ -449,7 +449,7 @@ class TestWasserstein(TestBase):
                 super(DummyClassifier, self).__init__(model=None, clip_values=None, channels_first=True)
                 self.nb_classes = 10
 
-            def class_gradient(self):
+            def class_gradient(self, x, label=None, training_mode=False, **kwargs):
                 return None
 
             def fit(self):

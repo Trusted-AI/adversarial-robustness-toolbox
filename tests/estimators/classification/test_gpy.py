@@ -57,8 +57,8 @@ class TestGPyGaussianProcessClassifier(TestBase):
 
     def test_predict(self):
         # predictions should be correct
-        self.assertTrue(
-            np.mean((self.classifier.predict(self.x_test_iris[:3])[:, 0] > 0.5) == self.y_test_iris_binary[:3]) > 0.6
+        self.assertGreater(
+            np.mean((self.classifier.predict(self.x_test_iris[:3])[:, 0] > 0.5) == self.y_test_iris_binary[:3]), 0.6
         )
         outlier = np.ones(np.shape(self.x_test_iris[:3])) * 10.0
         # output for random points should be 0.5 (as classifier is uncertain)
@@ -78,16 +78,16 @@ class TestGPyGaussianProcessClassifier(TestBase):
         grads = self.classifier.loss_gradient(self.x_test_iris[0:1], self.y_test_iris_binary[0:1])
         # grads with given seed should be [[-2.25244234e-11 -5.63282695e-11  1.74214328e-11 -1.21877914e-11]]
         # we test roughly: amount of positive/negative and largest gradient
-        self.assertTrue(np.sum(grads < 0.0) == 3.0)
+        self.assertEqual(np.sum(grads < 0.0), 3.0)
         self.assertEqual(np.sum(grads > 0.0), 1.0)
-        self.assertTrue(np.argmax(grads) == 2)
+        self.assertEqual(np.argmax(grads), 2)
 
     def test_class_gradient(self):
         grads = self.classifier.class_gradient(self.x_test_iris[0:1], int(self.y_test_iris_binary[0:1]))
         # grads with given seed should be [[[2.25244234e-11  5.63282695e-11 -1.74214328e-11  1.21877914e-11]]]
         # we test roughly: amount of positive/negative and largest gradient
-        self.assertTrue(np.sum(grads < 0.0) == 1.0)
-        self.assertTrue(np.sum(grads > 0.0) == 3.0)
+        self.assertEqual(np.sum(grads < 0.0), 1.0)
+        self.assertEqual(np.sum(grads > 0.0), 3.0)
         self.assertEqual(np.argmax(grads), 1)
 
 
