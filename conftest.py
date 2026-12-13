@@ -21,7 +21,7 @@ import logging
 import os
 import shutil
 import tempfile
-from typing import Dict, List, TYPE_CHECKING, Union
+from typing import Dict, List, Union
 
 import numpy as np
 import pytest
@@ -568,9 +568,8 @@ def create_test_image(create_test_dir):
     result = requests.get(url, stream=True)
     if result.status_code == 200:
         image = result.raw.read()
-        f = open(os.path.join(test_dir, "test.jpg"), "wb")
-        f.write(image)
-        f.close()
+        with open(os.path.join(test_dir, "test.jpg"), "wb") as f:
+            f.write(image)
 
     yield os.path.join(test_dir, "test.jpg")
 

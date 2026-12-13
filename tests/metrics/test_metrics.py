@@ -20,7 +20,6 @@ import logging
 import unittest
 
 import numpy as np
-import tensorflow as tf
 import torch.nn.functional as f
 from torch import nn, optim
 
