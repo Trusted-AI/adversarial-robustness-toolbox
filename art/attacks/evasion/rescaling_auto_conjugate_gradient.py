@@ -46,7 +46,7 @@ This module implements the 'Rescaling-ACG' attack.
 import abc
 import logging
 import math
-from numpy import dtype, floating, ndarray
+from numpy import ndarray
 from numpy._typing._shape import _AnyShape
 from numpy._typing._nbit_base import _32Bit
 from typing import TYPE_CHECKING, ClassVar, Optional, Union
