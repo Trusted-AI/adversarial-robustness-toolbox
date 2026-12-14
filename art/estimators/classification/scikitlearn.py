@@ -718,11 +718,6 @@ class ScikitlearnRandomForestClassifier(ScikitlearnClassifier):
         for i_tree, decision_tree_model in enumerate(self.model.estimators_):
             box = Box()
 
-            #     if num_classes == 2:
-            #         class_label = -1
-            #     else:
-            #         class_label = i_tree % num_classes
-
             decision_tree_classifier = ScikitlearnDecisionTreeClassifier(model=decision_tree_model)
 
             for i_class in range(self.model.n_classes_):
