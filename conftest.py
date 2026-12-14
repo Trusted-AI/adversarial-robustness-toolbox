@@ -52,6 +52,7 @@ from tests.utils import (
     get_tabular_classifier_pt,
     get_tabular_classifier_scikit_list,
     get_tabular_classifier_tf,
+    is_valid_framework,
     load_dataset,
     master_seed,
 )
@@ -591,9 +592,8 @@ def framework(request):
                 ml_framework, " ".join(art_supported_frameworks)
             )
         )
-    # if utils_test.is_valid_framework(framework):
-    #     raise Exception("The framework specified was incorrect. Valid options available
-    #     are {0}".format(art_supported_frameworks))
+    if is_valid_framework(framework):
+        raise Exception("The framework specified was incorrect. Valid options available are {0}".format(art_supported_frameworks))
     return ml_framework
 
 

@@ -198,8 +198,8 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
         with pytest.raises(ValueError):
             _ = GeoDA(classifier, sigma=-1.0)
 
-        # with pytest.raises(ValueError):
-        #     _ = GeoDA(classifier, targeted="true")
+        with pytest.raises(TypeError):
+            _ = GeoDA(classifier, targeted="true")
 
         with pytest.raises(TypeError):
             _ = GeoDA(classifier, verbose="true")
