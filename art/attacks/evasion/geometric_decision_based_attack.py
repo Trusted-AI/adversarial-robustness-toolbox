@@ -90,7 +90,6 @@ class GeoDA(EvasionAttack):
         :param lambda_param: The lambda of equation 19 with `lambda_param=0` corresponding to a single iteration and
                              `lambda_param=1` to a uniform distribution of iterations per step.
         :param sigma: Variance of the Gaussian perturbation.
-        :param targeted: Should the attack target one specific class.
         :param verbose: Show progress bars.
         """
         super().__init__(estimator=estimator)
@@ -446,9 +445,6 @@ class GeoDA(EvasionAttack):
 
         if not isinstance(self.sigma, float) or self.sigma <= 0:
             raise ValueError("The sigma has to be a positive float.")
-
-        # if not isinstance(self.targeted, bool):
-        #     raise ValueError("The argument `targeted` has to be of type bool.")
 
         if not isinstance(self.verbose, bool):
             raise TypeError("The argument `verbose` has to be of type bool.")

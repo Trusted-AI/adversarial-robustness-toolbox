@@ -180,17 +180,12 @@ def backend_untargeted_tabular(attack, iris_dataset, clipped):
 
     x_test_adv = attack.generate(x_test_iris)
 
-    # TODO remove that platform specific case
-    # if framework in ["scikitlearn"]:
-    #     np.testing.assert_array_almost_equal(np.abs(x_test_adv - x_test_iris), .1, decimal=5)
-
     check_adverse_example_x(x_test_adv, x_test_iris)
-    # utils_test.check_adverse_example_x(x_test_adv, x_test_iris, bounded=clipped)
 
     y_pred_test_adv = np.argmax(attack.estimator.predict(x_test_adv), axis=1)
     y_test_true = np.argmax(y_test_iris, axis=1)
 
-    # assert (y_test_true == y_pred_test_adv).any(), "An untargeted attack should have changed SOME predictions"
+    assert (y_test_true == y_pred_test_adv).any(), "An untargeted attack should have changed SOME predictions"
     assert (
         bool((y_test_true == y_pred_test_adv).all()) is False
     ), "An untargeted attack should NOT have changed all predictions"

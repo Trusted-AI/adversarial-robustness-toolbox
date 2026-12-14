@@ -591,9 +591,6 @@ def framework(request):
                 ml_framework, " ".join(art_supported_frameworks)
             )
         )
-    # if utils_test.is_valid_framework(framework):
-    #     raise Exception("The framework specified was incorrect. Valid options available
-    #     are {0}".format(art_supported_frameworks))
     return ml_framework
 
 
