@@ -25,7 +25,7 @@ predictions.
 from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from tqdm.auto import tqdm, trange
@@ -150,6 +150,7 @@ class BoundaryAttack(EvasionAttack):
 
         # Prediction from the initial adversarial examples if not None
         x_adv_init = kwargs.get("x_adv_init")
+        init_preds: np.ndarray | list[Any]
 
         if x_adv_init is not None:
             init_preds = np.argmax(self.estimator.predict(x_adv_init, batch_size=self.batch_size), axis=1)

@@ -383,7 +383,7 @@ def projection_l1_1(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
 
     shp = values.shape
     a = values.copy()
-    n = np.prod(a.shape[1:])
+    n = int(np.prod(a.shape[1:]))
     m = a.shape[0]
     a = a.reshape((m, n))
     sgns = np.sign(a)
@@ -444,10 +444,7 @@ def projection_l1_1(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
     for i in range(m):
         proj[i, :] = proj[i, a_argsort_inv[i, :]]
 
-    proj = sgns * proj
-    proj = proj.reshape(shp)
-
-    return proj
+    return (sgns * proj).reshape(shp)
 
 
 def projection_l1_2(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
@@ -469,7 +466,7 @@ def projection_l1_2(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
     # pylint: disable=invalid-name
     shp = values.shape
     a = values.copy()
-    n = np.prod(a.shape[1:])
+    n = int(np.prod(a.shape[1:]))
     m = a.shape[0]
     a = a.reshape((m, n))
     sgns = np.sign(a)
@@ -498,9 +495,7 @@ def projection_l1_2(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
     for i in range(m):
         proj[i, :] = a_var[i, a_argsort_inv[i, :]]
 
-    proj = sgns * proj
-    proj = proj.reshape(shp)
-    return proj
+    return (sgns * proj).reshape(shp)
 
 
 def projection(

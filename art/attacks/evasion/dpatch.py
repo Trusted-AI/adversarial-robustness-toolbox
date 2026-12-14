@@ -180,7 +180,7 @@ class DPatch(EvasionAttack):
                 i_y_1 = transforms[i_image]["i_y_1"]
                 i_y_2 = transforms[i_image]["i_y_2"]
 
-                target_dict = {}
+                target_dict: dict[str, np.ndarray] = {}
                 target_dict["boxes"] = np.asarray([[i_x_1, i_y_1, i_x_2, i_y_2]])
                 target_dict["labels"] = np.asarray(
                     [

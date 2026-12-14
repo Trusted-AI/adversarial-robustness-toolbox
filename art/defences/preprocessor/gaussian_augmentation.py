@@ -101,6 +101,8 @@ class GaussianAugmentation(Preprocessor):
         """
         logger.info("Original dataset size: %d", x.shape[0])
 
+        y_aug: np.ndarray | None
+
         # Select indices to augment
         if self.augmentation:
             size = int(x.shape[0] * self.ratio)

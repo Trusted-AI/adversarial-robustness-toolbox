@@ -513,7 +513,7 @@ class FastGradientMethod(EvasionAttack):
     ) -> np.ndarray:
         if random_init:
             n = x.shape[0]
-            m = np.prod(x.shape[1:]).item()
+            m = int(np.prod(x.shape[1:]))
             random_perturbation = random_sphere(n, m, eps, self.norm).reshape(x.shape).astype(ART_NUMPY_DTYPE)
             if mask is not None:
                 random_perturbation = random_perturbation * (mask.astype(ART_NUMPY_DTYPE))

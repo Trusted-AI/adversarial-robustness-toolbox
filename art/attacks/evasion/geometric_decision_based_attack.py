@@ -350,9 +350,9 @@ class GeoDA(EvasionAttack):
             outs.append(predict_labels)
 
         all_noise = np.concatenate(all_noises, axis=0)
-        outs = np.concatenate(outs, axis=0)
+        outs_all = np.concatenate(outs, axis=0)
 
-        for i, predict_label in enumerate(outs):
+        for i, predict_label in enumerate(outs_all):
             if predict_label == np.argmax(original_label, axis=1)[0]:
                 z_list.append(1)
                 grad_tmp.append(all_noise[i])
