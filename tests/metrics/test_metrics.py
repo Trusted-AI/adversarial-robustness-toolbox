@@ -103,7 +103,6 @@ class TestMetrics(unittest.TestCase):
         sensitivity = loss_sensitivity(classifier, x_train, y_train)
         self.assertGreaterEqual(sensitivity, 0)
 
-
     @staticmethod
     def _cnn_mnist_k(input_shape):
         from tensorflow import keras
