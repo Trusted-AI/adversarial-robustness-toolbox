@@ -152,31 +152,27 @@ def create_scikit_model_weights():
 
     for model_name, model in clipped_models.items():
         model.fit(X=x_train_iris, y=y_train_iris)
-        pickle.dump(
-            model,
-            open(
-                os.path.join(
-                    os.path.dirname(os.path.dirname(__file__)),
-                    "resources/models/scikit/",
-                    "scikit-" + model_name + "-iris-clipped-eq-1.9.1.pickle",
-                ),
-                "wb",
+        with open(
+            os.path.join(
+                os.path.dirname(os.path.dirname(__file__)),
+                "resources/models/scikit/",
+                "scikit-" + model_name + "-iris-clipped-eq-1.9.1.pickle",
             ),
-        )
+            "wb",
+        ) as f:
+            pickle.dump(model, f)
 
     for model_name, model in unclipped_models.items():
         model.fit(X=x_train_iris, y=y_train_iris)
-        pickle.dump(
-            model,
-            open(
-                os.path.join(
-                    os.path.dirname(os.path.dirname(__file__)),
-                    "resources/models/scikit/",
-                    "scikit-" + model_name + "-iris-unclipped-eq-1.9.1.pickle",
-                ),
-                "wb",
+        with open(
+            os.path.join(
+                os.path.dirname(os.path.dirname(__file__)),
+                "resources/models/scikit/",
+                "scikit-" + model_name + "-iris-unclipped-eq-1.9.1.pickle",
             ),
-        )
+            "wb",
+        ) as f:
+            pickle.dump(model, f)
 
 
 if __name__ == "__main__":

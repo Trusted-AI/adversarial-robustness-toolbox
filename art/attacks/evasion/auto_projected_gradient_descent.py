@@ -131,6 +131,8 @@ class AutoProjectedGradientDescent(EvasionAttack):
                     def __call__(self, y_true: tf.Tensor, y_pred: tf.Tensor, *args, **kwargs) -> tf.Tensor:
                         raise NotImplementedError()
 
+                _loss_object_tf: TensorFlowV2Loss | None = None
+
                 if loss_type == "cross_entropy":
                     # modification for image-wise stepsize update
                     class CrossEntropyLossV2(TensorFlowV2Loss):
@@ -153,7 +155,7 @@ class AutoProjectedGradientDescent(EvasionAttack):
                             raise NotImplementedError()
 
                     if is_probability(estimator.predict(x=np.ones(shape=(1, *estimator.input_shape)))):
-                        _loss_object_tf: TensorFlowV2Loss = CrossEntropyLossV2(from_logits=False)
+                        _loss_object_tf = CrossEntropyLossV2(from_logits=False)
                     else:
                         _loss_object_tf = CrossEntropyLossV2(from_logits=True)
                 elif loss_type == "difference_logits_ratio":
@@ -206,6 +208,9 @@ class AutoProjectedGradientDescent(EvasionAttack):
                             raise NotImplementedError()
 
                     _loss_object_tf = DifferenceLogitsRatioTensorFlowV2()
+
+                if _loss_object_tf is None:
+                    raise ValueError(f"The loss type {loss_type} is not supported for the provided estimator.")
 
                 estimator_apgd = TensorFlowV2Classifier(
                     model=estimator.model,
@@ -623,8 +628,8 @@ class AutoProjectedGradientDescent(EvasionAttack):
         if not isinstance(self.batch_size, int) or self.batch_size <= 0:
             raise ValueError("The argument batch_size has to be of type int and larger than zero.")
 
-        # if self.loss_type not in self._predefined_losses:
-        #     raise ValueError("The argument loss_type has to be either {}.".format(self._predefined_losses))
+        if self.loss_type not in self._predefined_losses:
+            raise ValueError(f"The argument loss_type has to be either {self._predefined_losses}.")
 
         if not isinstance(self.verbose, bool):
             raise TypeError("The argument `verbose` has to be of type bool.")

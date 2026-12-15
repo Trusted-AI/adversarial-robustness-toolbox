@@ -154,6 +154,7 @@ class AutoConjugateGradient(EvasionAttack):
                     def __call__(self, y_true: tf.Tensor, y_pred: tf.Tensor, *args, **kwargs) -> tf.Tensor:
                         raise NotImplementedError
 
+                _loss_object_tf: TensorFlowV2Loss | None = None
                 if loss_type == "cross_entropy":
 
                     class CrossEntropyLossV2(TensorFlowV2Loss):
@@ -176,7 +177,7 @@ class AutoConjugateGradient(EvasionAttack):
                             raise NotImplementedError()
 
                     if is_probability(estimator.predict(x=np.ones(shape=(1, *estimator.input_shape)))):
-                        _loss_object_tf: TensorFlowV2Loss = CrossEntropyLossV2(from_logits=False)
+                        _loss_object_tf = CrossEntropyLossV2(from_logits=False)
                     else:
                         _loss_object_tf = CrossEntropyLossV2(from_logits=True)
                 elif loss_type == "difference_logits_ratio":
@@ -227,6 +228,9 @@ class AutoConjugateGradient(EvasionAttack):
                             raise NotImplementedError()
 
                     _loss_object_tf = DifferenceLogitsRatioTensorFlowV2()
+
+                if _loss_object_tf is None:
+                    raise ValueError(f"Unsupported loss_type for TensorFlowV2Classifier: {loss_type}")
 
                 estimator_acg = TensorFlowV2Classifier(
                     model=estimator.model,
@@ -476,13 +480,14 @@ class AutoConjugateGradient(EvasionAttack):
                     ART_NUMPY_DTYPE
                 )
                 self.count_condition_1 = np.zeros(shape=(_batch_size,))
-                gradk_1 = np.zeros_like(x_k)
-                cgradk_1 = np.zeros_like(x_k)
-                cgradk = np.zeros_like(x_k)
-                gradk_1_best = np.zeros_like(x_k)
-                cgradk_1_best = np.zeros_like(x_k)
-                gradk_1_tmp = np.zeros_like(x_k)
-                cgradk_1_tmp = np.zeros_like(x_k)
+                # Placeholders; both are overwritten with the actual gradients at k_iter == 0
+                gradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                cgradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                cgradk: np.ndarray
+                gradk_1_best: np.ndarray
+                cgradk_1_best: np.ndarray
+                gradk_1_tmp: np.ndarray
+                cgradk_1_tmp: np.ndarray
 
                 for k_iter in trange(self.max_iter, desc="ACG - iteration", leave=False, disable=not self.verbose):
 

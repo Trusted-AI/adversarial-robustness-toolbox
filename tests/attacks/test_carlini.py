@@ -716,14 +716,14 @@ class TestCarlini(TestBase):
         params = {"y": random_targets(self.y_test_mnist, tfc.nb_classes)}
         x_test_adv = cl0m.generate(self.x_test_mnist, **params)
         self.assertFalse((self.x_test_mnist == x_test_adv).all())
-        # self.assertLessEqual(np.amax(x_test_adv), 1.0)
-        # self.assertGreaterEqual(np.amin(x_test_adv), 0.0)
+        self.assertLessEqual(np.amax(x_test_adv), 1.0)
+        self.assertGreaterEqual(np.amin(x_test_adv), 0.0)
         target = np.argmax(params["y"], axis=1)
-        # y_pred_adv = np.argmax(tfc.predict(x_test_adv), axis=1)
-        # logger.debug("CW0 Target: %s", target)
-        # logger.debug("CW0 Actual: %s", y_pred_adv)
-        # logger.info("CW0 Success Rate: %.2f", (np.sum(target == y_pred_adv) / float(len(target))))
-        # self.assertTrue((target == y_pred_adv).any())
+        y_pred_adv = np.argmax(tfc.predict(x_test_adv), axis=1)
+        logger.debug("CW0 Target: %s", target)
+        logger.debug("CW0 Actual: %s", y_pred_adv)
+        logger.info("CW0 Success Rate: %.2f", (np.sum(target == y_pred_adv) / float(len(target))))
+        self.assertTrue((target == y_pred_adv).any())
 
         # Second attack, no batching
         cl0m = CarliniL0Method(

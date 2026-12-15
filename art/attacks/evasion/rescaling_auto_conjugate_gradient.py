@@ -46,7 +46,7 @@ This module implements the 'Rescaling-ACG' attack.
 import abc
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Optional, Union
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import trange
@@ -476,13 +476,13 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                     ART_NUMPY_DTYPE
                 )
                 self.count_condition_1 = np.zeros(shape=(_batch_size,))
-                gradk_1 = np.zeros_like(x_k)
-                cgradk_1 = np.zeros_like(x_k)
-                cgradk = np.zeros_like(x_k)
-                gradk_1_best = np.zeros_like(x_k)
-                cgradk_1_best = np.zeros_like(x_k)
-                gradk_1_tmp = np.zeros_like(x_k)
-                cgradk_1_tmp = np.zeros_like(x_k)
+                # Placeholders; both are overwritten with the actual gradients at k_iter == 0
+                gradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                cgradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                gradk_1_best: np.ndarray
+                cgradk_1_best: np.ndarray
+                gradk_1_tmp: np.ndarray
+                cgradk_1_tmp: np.ndarray
 
                 for k_iter in trange(self.max_iter, desc="ReACG - iteration", leave=False, disable=not self.verbose):
 
