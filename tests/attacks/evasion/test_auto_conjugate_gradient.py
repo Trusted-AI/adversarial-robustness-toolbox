@@ -89,6 +89,36 @@ def test_generate(art_warning, fix_get_mnist_subset, image_dl_estimator_for_atta
         art_warning(e)
 
 
+@pytest.mark.parametrize("norm", ["inf", np.inf])
+@pytest.mark.skip_framework("keras", "non_dl_frameworks", "kerastf")
+def test_generate_linf(art_warning, fix_get_mnist_subset, image_dl_estimator_for_attack, framework, norm):
+    try:
+        classifier = image_dl_estimator_for_attack(AutoConjugateGradient, from_logits=True)
+
+        attack = AutoConjugateGradient(
+            estimator=classifier,
+            norm=norm,
+            eps=0.3,
+            eps_step=0.1,
+            max_iter=5,
+            targeted=False,
+            nb_random_init=1,
+            batch_size=32,
+            loss_type="cross_entropy",
+            verbose=False,
+        )
+
+        x_train_mnist, y_train_mnist, _x_test_mnist, _y_test_mnist = fix_get_mnist_subset
+
+        x_train_mnist_adv = attack.generate(x=x_train_mnist, y=y_train_mnist)
+
+        accuracy = np.mean(np.argmax(classifier.predict(x_train_mnist_adv), axis=1) == np.argmax(y_train_mnist, axis=1))
+        assert accuracy <= 0.03
+
+    except ARTTestException as e:
+        art_warning(e)
+
+
 @pytest.mark.framework_agnostic
 def test_check_params(art_warning, image_dl_estimator_for_attack):
     try:

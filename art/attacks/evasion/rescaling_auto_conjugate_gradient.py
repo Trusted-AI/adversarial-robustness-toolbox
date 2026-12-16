@@ -510,9 +510,7 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                         cgradk = grad + beta * cgradk_1
 
                     # Apply norm bound
-                    if self.norm in [np.inf, "inf"]:
-                        grad = np.sign(cgradk)
-                    elif self.norm == 1:
+                    if self.norm == 1:
                         ind = tuple(range(1, len(x_k.shape)))
                         cgradk = cgradk / (np.sum(np.abs(cgradk), axis=ind, keepdims=True) + tol)
                     elif self.norm == 2:
@@ -520,7 +518,10 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                         cgradk = cgradk / (np.sqrt(np.sum(np.square(cgradk), axis=ind, keepdims=True)) + tol)
                     assert x_k.shape == cgradk.shape
 
-                    perturbation = cgradk
+                    if self.norm in [np.inf, "inf"]:
+                        perturbation = np.sign(cgradk)
+                    else:
+                        perturbation = cgradk
 
                     if mask is not None:
                         perturbation = perturbation * (mask.astype(ART_NUMPY_DTYPE))
