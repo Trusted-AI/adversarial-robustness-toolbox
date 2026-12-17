@@ -42,14 +42,14 @@ class InputFilter(abc.ABCMeta):  # pragma: no cover
     Metaclass to ensure that inputs are ndarray for all the subclass generate and extract calls
     """
 
-    def __init__(cls, name, bases, clsdict):
+    def __init__(self, name, bases, clsdict):
         """
         This function overrides any existing generate or extract methods with a new method that
         ensures the input is an `np.ndarray`. There is an assumption that the input object has implemented
         __array__ with np.array calls.
         """
 
-        super().__init__()
+        super().__init__(name, bases, clsdict)
 
         def make_replacement(fdict, func_name):
             """
@@ -87,7 +87,7 @@ class InputFilter(abc.ABCMeta):  # pragma: no cover
         for item in replacement_list:
             if item in clsdict:
                 new_function = make_replacement(clsdict, item)
-                setattr(cls, item, new_function)
+                setattr(self, item, new_function)
 
 
 class Attack(abc.ABC):
