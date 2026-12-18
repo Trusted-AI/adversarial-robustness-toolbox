@@ -42,7 +42,7 @@ from art.estimators.object_detection.object_detector import ObjectDetectorMixin
 from art.summary_writer import SummaryWriter
 
 if TYPE_CHECKING:
-    from art.utils import OBJECT_DETECTOR_TYPE
+    from art.estimator_utils import OBJECT_DETECTOR_TYPE
 
 logger = logging.getLogger(__name__)
 

@@ -38,7 +38,8 @@ from art.config import ART_NUMPY_DTYPE
 from art.defences.preprocessor.preprocessor import Preprocessor
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE, CLIP_VALUES_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.utils import CLIP_VALUES_TYPE
 
 
 logger = logging.getLogger(__name__)

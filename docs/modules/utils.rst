@@ -1,3 +1,15 @@
+:mod:`art.estimator_utils`
+==========================
+.. automodule:: art.estimator_utils
+
+Estimator Operations
+--------------------
+.. autofunction:: least_likely_class
+.. autofunction:: second_most_likely_class
+.. autofunction:: compute_success_array
+.. autofunction:: compute_success
+.. autofunction:: performance_diff
+
 :mod:`art.utils`
 ================
 .. automodule:: art.utils
@@ -20,12 +32,8 @@ Label Operations
 .. autofunction:: float_to_categorical
 .. autofunction:: check_and_transform_label_format
 .. autofunction:: random_targets
-.. autofunction:: least_likely_class
-.. autofunction:: second_most_likely_class
 .. autofunction:: get_label_conf
 .. autofunction:: get_labels_np_array
-.. autofunction:: compute_success_array
-.. autofunction:: compute_success
 .. autofunction:: compute_accuracy
 
 Dataset Operations
@@ -36,5 +44,4 @@ Dataset Operations
 .. autofunction:: clip_and_round
 .. autofunction:: preprocess
 .. autofunction:: segment_by_class
-.. autofunction:: performance_diff
 .. autofunction:: is_probability

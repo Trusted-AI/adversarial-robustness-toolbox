@@ -40,7 +40,7 @@ from art.defences.trainer.trainer import Trainer
 from art.utils import check_and_transform_label_format
 
 if TYPE_CHECKING:
-    from art.utils import CERTIFIER_TYPE
+    from art.estimator_utils import CERTIFIER_TYPE
 
     class PGDParamDict(TypedDict):
         """

@@ -34,7 +34,7 @@ logger = logging.getLogger(__name__)
 if TYPE_CHECKING:
     import tensorflow as tf
 
-    from art.utils import GENERATOR_TYPE
+    from art.estimator_utils import GENERATOR_TYPE
 
 
 class BackdoorAttackDGMTrailTensorFlowV2(PoisoningAttackGenerator):
