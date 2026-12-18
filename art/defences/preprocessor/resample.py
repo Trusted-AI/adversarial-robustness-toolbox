@@ -23,9 +23,11 @@ This module implements the resampling defence `Resample`.
 | Please keep in mind the limitations of defences. For details on how to evaluate classifier security in general,
     see https://arxiv.org/abs/1902.06705.
 """
+
 from __future__ import annotations
 
 import logging
+from typing import ClassVar
 
 import numpy as np
 
@@ -42,7 +44,7 @@ class Resample(Preprocessor):
     implementation is a Windowed Sinc Interpolation function.
     """
 
-    params = ["sr_original", "sr_new", "channels_first"]
+    params: ClassVar[list[str]] = ["sr_original", "sr_new", "channels_first"]
 
     def __init__(
         self,

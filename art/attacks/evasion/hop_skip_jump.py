@@ -21,7 +21,8 @@ predictions. It is an advanced version of the Boundary attack.
 
 | Paper link: https://arxiv.org/abs/1904.02144
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING
@@ -29,11 +30,16 @@ from typing import TYPE_CHECKING
 import numpy as np
 from tqdm.auto import tqdm
 
-from art.config import ART_NUMPY_DTYPE
 from art.attacks.attack import EvasionAttack
-from art.estimators.estimator import BaseEstimator
+from art.config import ART_NUMPY_DTYPE
 from art.estimators.classification import ClassifierMixin
-from art.utils import compute_success, to_categorical, check_and_transform_label_format, get_labels_np_array
+from art.estimators.estimator import BaseEstimator
+from art.utils import (
+    check_and_transform_label_format,
+    compute_success,
+    get_labels_np_array,
+    to_categorical,
+)
 
 if TYPE_CHECKING:
     from art.utils import CLASSIFIER_TYPE
@@ -64,10 +70,10 @@ class HopSkipJump(EvasionAttack):
 
     def __init__(
         self,
-        classifier: "CLASSIFIER_TYPE",
+        classifier: CLASSIFIER_TYPE,
         batch_size: int = 64,
         targeted: bool = False,
-        norm: int | float | str = 2,
+        norm: float | str = 2,
         max_iter: int = 50,
         max_eval: int = 10000,
         init_eval: int = 100,
@@ -466,7 +472,7 @@ class HopSkipJump(EvasionAttack):
         current_sample: np.ndarray,
         original_sample: np.ndarray,
         target: int,
-        norm: int | float | str,
+        norm: float | str,
         clip_min: float,
         clip_max: float,
         threshold: float | None = None,
@@ -485,13 +491,13 @@ class HopSkipJump(EvasionAttack):
         """
         # First set upper and lower bounds as well as the threshold for the binary search
         if norm == 2:
-            (upper_bound, lower_bound) = (np.array(1.0), np.array(0.0))
+            upper_bound, lower_bound = (np.array(1.0), np.array(0.0))
 
             if threshold is None:
                 threshold = self.theta
 
         else:
-            (upper_bound, lower_bound) = (
+            upper_bound, lower_bound = (
                 np.max(abs(original_sample - current_sample)),
                 np.array(0.0),
             )
@@ -641,7 +647,7 @@ class HopSkipJump(EvasionAttack):
         :param clip_max: Maximum value of an example.
         :return: An array of 0/1.
         """
-        samples = np.clip(samples, clip_min, clip_max)
+        samples = np.clip(samples, clip_min, clip_max).astype(ART_NUMPY_DTYPE)
         preds = np.argmax(self.estimator.predict(samples, batch_size=self.batch_size), axis=1)
 
         if self.targeted:
@@ -653,7 +659,7 @@ class HopSkipJump(EvasionAttack):
 
     @staticmethod
     def _interpolate(
-        current_sample: np.ndarray, original_sample: np.ndarray, alpha: float, norm: int | float | str
+        current_sample: np.ndarray, original_sample: np.ndarray, alpha: float, norm: float | str
     ) -> np.ndarray:
         """
         Interpolate a new sample based on the original and the current samples.
@@ -692,4 +698,4 @@ class HopSkipJump(EvasionAttack):
             raise ValueError("The number of initial trials must be a positive integer.")
 
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")

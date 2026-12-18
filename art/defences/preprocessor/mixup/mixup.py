@@ -24,10 +24,11 @@ This module implements the Mixup data augmentation defence.
     see https://arxiv.org/abs/1803.09868 . For details on how to evaluate classifier security in general, see
     https://arxiv.org/abs/1902.06705
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-
+from typing import ClassVar
 
 import numpy as np
 
@@ -48,7 +49,7 @@ class Mixup(Preprocessor):
         https://arxiv.org/abs/1902.06705
     """
 
-    params = ["num_classes", "alpha", "num_mix"]
+    params: ClassVar[list[str]] = ["num_classes", "alpha", "num_mix"]
 
     def __init__(
         self,
@@ -111,7 +112,7 @@ class Mixup(Preprocessor):
             x_aug = x_aug + lmb * x[indices]
             y_aug = y_aug + lmb * y_one_hot[indices]
 
-        return x_aug, y_aug
+        return x_aug.astype(x.dtype), y_aug.astype(y_one_hot.dtype)
 
     def _check_params(self) -> None:
         if self.num_classes <= 0:

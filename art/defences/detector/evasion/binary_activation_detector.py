@@ -19,10 +19,11 @@
 Module containing different methods for the detection of adversarial examples. All models are considered to be binary
 detectors.
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 
@@ -40,12 +41,12 @@ class BinaryActivationDetector(EvasionDetector):
     the user and is trained on the values of the activations of a classifier at a given layer.
     """
 
-    defence_params = ["classifier", "detector", "layer"]
+    defence_params: ClassVar[list[str]] = ["classifier", "detector", "layer"]
 
     def __init__(
         self,
-        classifier: "CLASSIFIER_NEURALNETWORK_TYPE",
-        detector: "CLASSIFIER_NEURALNETWORK_TYPE",
+        classifier: CLASSIFIER_NEURALNETWORK_TYPE,
+        detector: CLASSIFIER_NEURALNETWORK_TYPE,
         layer: int | str,
     ) -> None:
         """

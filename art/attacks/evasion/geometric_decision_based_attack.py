@@ -20,11 +20,12 @@ This module implements the Geometric Decision-based Attack (GeoDA), a black-box 
 
 | Paper link: https://arxiv.org/abs/2003.06468
 """
+
 from __future__ import annotations
 
-import os
-import math
 import logging
+import math
+import os
 from typing import TYPE_CHECKING
 
 import numpy as np
@@ -32,8 +33,8 @@ from tqdm.auto import trange
 
 from art.attacks.attack import EvasionAttack
 from art.config import ART_NUMPY_DTYPE
-from art.estimators.estimator import BaseEstimator
 from art.estimators.classification.classifier import ClassifierMixin
+from art.estimators.estimator import BaseEstimator
 from art.utils import check_and_transform_label_format, get_labels_np_array
 
 if TYPE_CHECKING:
@@ -65,9 +66,9 @@ class GeoDA(EvasionAttack):
 
     def __init__(
         self,
-        estimator: "CLASSIFIER_TYPE",
+        estimator: CLASSIFIER_TYPE,
         batch_size: int = 64,
-        norm: int | float | str = 2,
+        norm: float | str = 2,
         sub_dim: int = 10,
         max_iter: int = 4000,
         bin_search_tol: float = 0.1,
@@ -89,7 +90,6 @@ class GeoDA(EvasionAttack):
         :param lambda_param: The lambda of equation 19 with `lambda_param=0` corresponding to a single iteration and
                              `lambda_param=1` to a uniform distribution of iterations per step.
         :param sigma: Variance of the Gaussian perturbation.
-        :param targeted: Should the attack target one specific class.
         :param verbose: Show progress bars.
         """
         super().__init__(estimator=estimator)
@@ -157,7 +157,7 @@ class GeoDA(EvasionAttack):
                     for i_x in range(res):
                         basis[i_y, i_x] = dct(i_x, i_y, i_v, i_u, max(res, v_max))
                 dct_basis.append(basis)
-        dct_basis_array = np.mat(np.reshape(dct_basis, (v_max * u_max, res * res))).transpose()
+        dct_basis_array = np.asarray(np.reshape(dct_basis, (v_max * u_max, res * res))).transpose()
 
         return dct_basis_array
 
@@ -309,9 +309,9 @@ class GeoDA(EvasionAttack):
         """
         Determine optimal distribution of number of queries.
         """
-        coefficients = [lambda_param ** (-2 * i / 3) for i in range(0, var_t)]
+        coefficients = [lambda_param ** (-2 * i / 3) for i in range(var_t)]
         sum_coefficients = sum(coefficients)
-        opt_q = [round(var_nq * coefficients[i] / sum_coefficients) for i in range(0, var_t)]
+        opt_q = [round(var_nq * coefficients[i] / sum_coefficients) for i in range(var_t)]
 
         if opt_q[0] > 80:
             var_t = var_t + 1
@@ -446,8 +446,5 @@ class GeoDA(EvasionAttack):
         if not isinstance(self.sigma, float) or self.sigma <= 0:
             raise ValueError("The sigma has to be a positive float.")
 
-        # if not isinstance(self.targeted, bool):
-        #     raise ValueError("The argument `targeted` has to be of type bool.")
-
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")

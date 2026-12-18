@@ -15,17 +15,18 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
-import pytest
 
 import numpy as np
+import pytest
 
 from art.attacks.inference.model_inversion import MIFace
+from art.estimators.classification.classifier import (
+    ClassGradientsMixin,
+    ClassifierMixin,
+)
 from art.estimators.estimator import BaseEstimator
-from art.estimators.classification.classifier import ClassifierMixin, ClassGradientsMixin
-
 from tests.attacks.utils import backend_test_classifier_type_check_fail
 from tests.utils import ARTTestException
 
@@ -52,7 +53,7 @@ def backend_check_inferred_values(attack, mnist_dataset, classifier):
     # in instances that more closely resemble the original instances. However, this turns out not to be the case in
     # this scenario:
 
-    (x_train_mnist, y_train_mnist, _, _) = mnist_dataset
+    x_train_mnist, y_train_mnist, _, _ = mnist_dataset
     x_original = x_train_mnist[:10]
     x_noisy = np.clip(x_original + np.random.uniform(-0.01, 0.01, x_original.shape), 0, 1)
     x_train_infer_from_noisy = attack.infer(x_noisy, y=y_train_mnist[:10])
@@ -101,7 +102,7 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
         with pytest.raises(ValueError):
             _ = MIFace(classifier, batch_size=-0.5)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = MIFace(classifier, verbose=-0.5)
 
     except ARTTestException as e:

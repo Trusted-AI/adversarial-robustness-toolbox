@@ -24,10 +24,11 @@ This module implements the Mixup data augmentation defence in PyTorch.
     see https://arxiv.org/abs/1803.09868 . For details on how to evaluate classifier security in general, see
     https://arxiv.org/abs/1902.06705
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 
@@ -51,7 +52,7 @@ class MixupPyTorch(PreprocessorPyTorch):
         https://arxiv.org/abs/1902.06705
     """
 
-    params = ["num_classes", "alpha", "num_mix"]
+    params: ClassVar[list[str]] = ["num_classes", "alpha", "num_mix"]
 
     def __init__(
         self,
@@ -83,9 +84,7 @@ class MixupPyTorch(PreprocessorPyTorch):
         self.num_mix = num_mix
         self._check_params()
 
-    def forward(
-        self, x: "torch.Tensor", y: "torch.Tensor" | None = None
-    ) -> tuple["torch.Tensor", "torch.Tensor" | None]:
+    def forward(self, x: torch.Tensor, y: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor | None]:
         """
         Apply Mixup data augmentation to feature data `x` and labels `y`.
 

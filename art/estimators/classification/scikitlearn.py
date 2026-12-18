@@ -18,49 +18,50 @@
 """
 This module implements the classifiers for scikit-learn models.
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
 
-from collections.abc import Callable
-from copy import deepcopy
+from __future__ import annotations
+
 import importlib
 import logging
 import os
 import pickle
+from collections.abc import Callable
+from copy import deepcopy
 from typing import TYPE_CHECKING
 
 import numpy as np
 
-from art.estimators.estimator import DecisionTreeMixin, LossGradientsMixin
+from art import config
 from art.estimators.classification.classifier import (
     ClassGradientsMixin,
     ClassifierMixin,
 )
+from art.estimators.estimator import DecisionTreeMixin, LossGradientsMixin
 from art.estimators.regression.scikitlearn import ScikitlearnDecisionTreeRegressor
 from art.estimators.scikitlearn import ScikitlearnEstimator
 from art.utils import to_categorical
-from art import config
 
 if TYPE_CHECKING:
 
     import sklearn
 
-    from art.utils import CLIP_VALUES_TYPE, PREPROCESSING_TYPE
-    from art.defences.preprocessor import Preprocessor
     from art.defences.postprocessor import Postprocessor
+    from art.defences.preprocessor import Preprocessor
     from art.metrics.verification_decisions_trees import LeafNode, Tree
+    from art.utils import CLIP_VALUES_TYPE, PREPROCESSING_TYPE
 
 logger = logging.getLogger(__name__)
 
 
 # pylint: disable=invalid-name
 def SklearnClassifier(
-    model: "sklearn.base.BaseEstimator",
-    clip_values: "CLIP_VALUES_TYPE" | None = None,
-    preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-    postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-    preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+    model: sklearn.base.BaseEstimator,
+    clip_values: CLIP_VALUES_TYPE | None = None,
+    preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+    postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+    preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     use_logits: bool = False,
-) -> "ScikitlearnClassifier":
+) -> ScikitlearnClassifier:
     """
     Create a `Classifier` instance from a scikit-learn Classifier model. This is a convenience function that
     instantiates the correct class for the given scikit-learn model.
@@ -108,11 +109,11 @@ class ScikitlearnClassifier(ClassifierMixin, ScikitlearnEstimator):
 
     def __init__(
         self,
-        model: "sklearn.base.BaseEstimator",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.base.BaseEstimator,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
         use_logits: bool = False,
     ) -> None:
         """
@@ -229,7 +230,7 @@ class ScikitlearnClassifier(ClassifierMixin, ScikitlearnEstimator):
         with open(full_path + ".pickle", "wb") as file_pickle:
             pickle.dump(self.model, file=file_pickle)
 
-    def clone_for_refitting(self) -> "ScikitlearnClassifier":
+    def clone_for_refitting(self) -> ScikitlearnClassifier:
         """
         Create a copy of the classifier that can be refit from scratch.
 
@@ -249,7 +250,6 @@ class ScikitlearnClassifier(ClassifierMixin, ScikitlearnEstimator):
 
         """
         # No need to do anything since scikitlearn models start from scratch each time fit() is called
-        pass
 
     def _get_nb_classes(self) -> int:
         if hasattr(self.model, "n_classes_"):
@@ -269,11 +269,11 @@ class ScikitlearnDecisionTreeClassifier(ScikitlearnClassifier):
 
     def __init__(
         self,
-        model: "sklearn.tree.DecisionTreeClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.tree.DecisionTreeClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Decision Tree Classifier model.
@@ -367,8 +367,8 @@ class ScikitlearnDecisionTreeClassifier(ScikitlearnClassifier):
         """
         return self.model.tree_.value[node_id] / np.linalg.norm(self.model.tree_.value[node_id])
 
-    def _get_leaf_nodes(self, node_id, i_tree, class_label, box) -> list["LeafNode"]:
-        from art.metrics.verification_decisions_trees import LeafNode, Box, Interval
+    def _get_leaf_nodes(self, node_id, i_tree, class_label, box) -> list[LeafNode]:
+        from art.metrics.verification_decisions_trees import Box, Interval, LeafNode
 
         leaf_nodes = []
 
@@ -415,11 +415,11 @@ class ScikitlearnExtraTreeClassifier(ScikitlearnDecisionTreeClassifier):
 
     def __init__(
         self,
-        model: "sklearn.tree.ExtraTreeClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.tree.ExtraTreeClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Extra TreeClassifier Classifier model.
@@ -454,11 +454,11 @@ class ScikitlearnAdaBoostClassifier(ScikitlearnClassifier):
 
     def __init__(
         self,
-        model: "sklearn.ensemble.AdaBoostClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.ensemble.AdaBoostClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn AdaBoost Classifier model.
@@ -493,11 +493,11 @@ class ScikitlearnBaggingClassifier(ScikitlearnClassifier):
 
     def __init__(
         self,
-        model: "sklearn.ensemble.BaggingClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.ensemble.BaggingClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Bagging Classifier model.
@@ -533,11 +533,11 @@ class ScikitlearnExtraTreesClassifier(ScikitlearnClassifier, DecisionTreeMixin):
 
     def __init__(
         self,
-        model: "sklearn.ensemble.ExtraTreesClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.ensemble.ExtraTreesClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ):
         """
         Create a `Classifier` instance from a scikit-learn Extra Trees Classifier model.
@@ -565,7 +565,7 @@ class ScikitlearnExtraTreesClassifier(ScikitlearnClassifier, DecisionTreeMixin):
             preprocessing=preprocessing,
         )
 
-    def get_trees(self) -> list["Tree"]:
+    def get_trees(self) -> list[Tree]:
         """
         Get the decision trees.
 
@@ -577,11 +577,6 @@ class ScikitlearnExtraTreesClassifier(ScikitlearnClassifier, DecisionTreeMixin):
 
         for i_tree, decision_tree_model in enumerate(self.model.estimators_):
             box = Box()
-
-            #     if num_classes == 2:
-            #         class_label = -1
-            #     else:
-            #         class_label = i_tree % num_classes
 
             extra_tree_classifier = ScikitlearnExtraTreeClassifier(model=decision_tree_model)
 
@@ -605,11 +600,11 @@ class ScikitlearnGradientBoostingClassifier(ScikitlearnClassifier, DecisionTreeM
 
     def __init__(
         self,
-        model: "sklearn.ensemble.GradientBoostingClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.ensemble.GradientBoostingClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Gradient Boosting Classifier model.
@@ -637,7 +632,7 @@ class ScikitlearnGradientBoostingClassifier(ScikitlearnClassifier, DecisionTreeM
             preprocessing=preprocessing,
         )
 
-    def get_trees(self) -> list["Tree"]:
+    def get_trees(self) -> list[Tree]:
         """
         Get the decision trees.
 
@@ -678,11 +673,11 @@ class ScikitlearnRandomForestClassifier(ScikitlearnClassifier):
 
     def __init__(
         self,
-        model: "sklearn.ensemble.RandomForestClassifier",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.ensemble.RandomForestClassifier,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Random Forest Classifier model.
@@ -710,7 +705,7 @@ class ScikitlearnRandomForestClassifier(ScikitlearnClassifier):
             preprocessing=preprocessing,
         )
 
-    def get_trees(self) -> list["Tree"]:
+    def get_trees(self) -> list[Tree]:
         """
         Get the decision trees.
 
@@ -722,11 +717,6 @@ class ScikitlearnRandomForestClassifier(ScikitlearnClassifier):
 
         for i_tree, decision_tree_model in enumerate(self.model.estimators_):
             box = Box()
-
-            #     if num_classes == 2:
-            #         class_label = -1
-            #     else:
-            #         class_label = i_tree % num_classes
 
             decision_tree_classifier = ScikitlearnDecisionTreeClassifier(model=decision_tree_model)
 
@@ -750,11 +740,11 @@ class ScikitlearnLogisticRegression(ClassGradientsMixin, LossGradientsMixin, Sci
 
     def __init__(
         self,
-        model: "sklearn.linear_model.LogisticRegression",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.linear_model.LogisticRegression,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Logistic Regression model.
@@ -802,10 +792,8 @@ class ScikitlearnLogisticRegression(ClassGradientsMixin, LossGradientsMixin, Sci
         :raises `TypeError`: If the requested label cannot be processed.
         """
         if not hasattr(self.model, "coef_"):  # pragma: no cover
-            raise ValueError(
-                """Model has not been fitted. Run function `fit(x, y)` of classifier first or provide a
-            fitted model."""
-            )
+            raise ValueError("""Model has not been fitted. Run function `fit(x, y)` of classifier first or provide a
+            fitted model.""")
         if self.nb_classes is None:  # pragma: no cover
             raise ValueError("Unknown number of classes in classifier.")
         nb_samples = x.shape[0]
@@ -888,10 +876,8 @@ class ScikitlearnLogisticRegression(ClassGradientsMixin, LossGradientsMixin, Sci
         from sklearn.utils.class_weight import compute_class_weight
 
         if not hasattr(self.model, "coef_"):  # pragma: no cover
-            raise ValueError(
-                """Model has not been fitted. Run function `fit(x, y)` of classifier first or provide a
-            fitted model."""
-            )
+            raise ValueError("""Model has not been fitted. Run function `fit(x, y)` of classifier first or provide a
+            fitted model.""")
 
         # Apply preprocessing
         x_preprocessed, y_preprocessed = self._apply_preprocessing(x, y, fit=False)
@@ -937,11 +923,11 @@ class ScikitlearnGaussianNB(ScikitlearnClassifier):
 
     def __init__(
         self,
-        model: "sklearn.naive_bayes.GaussianNB",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.naive_bayes.GaussianNB,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn Gaussian Naive Bayes (GaussianNB) model.
@@ -989,11 +975,11 @@ class ScikitlearnSVC(ClassGradientsMixin, LossGradientsMixin, ScikitlearnClassif
 
     def __init__(
         self,
-        model: "sklearn.svm.SVC" | "sklearn.svm.LinearSVC",
-        clip_values: "CLIP_VALUES_TYPE" | None = None,
-        preprocessing_defences: "Preprocessor" | list["Preprocessor"] | None = None,
-        postprocessing_defences: "Postprocessor" | list["Postprocessor"] | None = None,
-        preprocessing: "PREPROCESSING_TYPE" = (0.0, 1.0),
+        model: sklearn.svm.SVC | sklearn.svm.LinearSVC,
+        clip_values: CLIP_VALUES_TYPE | None = None,
+        preprocessing_defences: Preprocessor | list[Preprocessor] | None = None,
+        postprocessing_defences: Postprocessor | list[Postprocessor] | None = None,
+        preprocessing: PREPROCESSING_TYPE = (0.0, 1.0),
     ) -> None:
         """
         Create a `Classifier` instance from a scikit-learn C-Support Vector Classification model.
@@ -1211,7 +1197,7 @@ class ScikitlearnSVC(ClassGradientsMixin, LossGradientsMixin, ScikitlearnClassif
             gradients = self._apply_preprocessing_gradient(x, gradients)
 
         else:
-            raise ValueError("Type of `self.model` not supported for class-gradients.")
+            raise TypeError("Type of `self.model` not supported for class-gradients.")
 
         return gradients
 
@@ -1349,8 +1335,8 @@ class ScikitlearnSVC(ClassGradientsMixin, LossGradientsMixin, ScikitlearnClassif
 
         import sklearn
         from sklearn.metrics.pairwise import (
-            polynomial_kernel,
             linear_kernel,
+            polynomial_kernel,
             rbf_kernel,
         )
 
@@ -1407,7 +1393,7 @@ class ScikitlearnSVC(ClassGradientsMixin, LossGradientsMixin, ScikitlearnClassif
         # Apply defences
         x_preprocessed, _ = self._apply_preprocessing(x, y=None, fit=False)
 
-        if isinstance(self.model, sklearn.svm.SVC) and self.model.probability:
+        if isinstance(self.model, sklearn.svm.SVC) and callable(getattr(self.model, "predict_proba", None)):
             y_pred = self.model.predict_proba(X=x_preprocessed)
         else:
             y_pred_label = self.model.predict(X=x_preprocessed)

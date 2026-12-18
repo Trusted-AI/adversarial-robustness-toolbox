@@ -18,6 +18,7 @@
 """
 This module implements EoT of adding shot noise (Poisson) with uniformly sampled rate parameter.
 """
+
 from __future__ import annotations
 
 import logging
@@ -66,8 +67,8 @@ class EoTShotNoisePyTorch(EoTPyTorch):
         self._check_params()
 
     def _transform(
-        self, x: "torch.Tensor", y: "torch.Tensor" | list[dict[str, "torch.Tensor"]] | None, **kwargs
-    ) -> tuple["torch.Tensor", "torch.Tensor" | list[dict[str, "torch.Tensor"]] | None]:
+        self, x: torch.Tensor, y: torch.Tensor | list[dict[str, torch.Tensor]] | None, **kwargs
+    ) -> tuple[torch.Tensor, torch.Tensor | list[dict[str, torch.Tensor]] | None]:
         """
         Transformation of an image with randomly sampled shot (Poisson) noise.
 

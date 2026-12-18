@@ -20,19 +20,21 @@ This module implements Sleeper Agent attack on Neural Networks.
 
 | Paper link: https://arxiv.org/abs/2106.08970
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
 import random
+from typing import TYPE_CHECKING
 
 import numpy as np
 from tqdm.auto import trange
 
 from art.attacks.poisoning.gradient_matching_attack import GradientMatchingAttack
 from art.estimators.classification.pytorch import PyTorchClassifier
-from art.preprocessing.standardisation_mean_std.pytorch import StandardisationMeanStdPyTorch
-
+from art.preprocessing.standardisation_mean_std.pytorch import (
+    StandardisationMeanStdPyTorch,
+)
 
 if TYPE_CHECKING:
 
@@ -50,7 +52,7 @@ class SleeperAgentAttack(GradientMatchingAttack):
 
     def __init__(
         self,
-        classifier: "CLASSIFIER_NEURALNETWORK_TYPE",
+        classifier: CLASSIFIER_NEURALNETWORK_TYPE,
         percent_poison: float,
         patch: np.ndarray,
         indices_target: list[int],
@@ -105,7 +107,7 @@ class SleeperAgentAttack(GradientMatchingAttack):
             epsilon_normalised = epsilon * (clip_values_normalised[1] - clip_values_normalised[0])  # type: ignore
             patch_normalised = (patch - classifier.preprocessing.mean) / classifier.preprocessing.std
         else:
-            raise ValueError("classifier.preprocessing not an instance of pytorch")
+            raise TypeError("classifier.preprocessing not an instance of pytorch")
 
         super().__init__(
             classifier,
@@ -132,14 +134,14 @@ class SleeperAgentAttack(GradientMatchingAttack):
         self.initial_epoch = 0
         self.retrain_batch_size = retrain_batch_size
 
-    def poison(  # type: ignore
+    def poison(
         self,
         x_trigger: np.ndarray,
         y_trigger: np.ndarray,
-        x_train: np.ndarray,
-        y_train: np.ndarray,
-        x_test: np.ndarray,
-        y_test: np.ndarray,
+        x_train: np.ndarray | None = None,
+        y_train: np.ndarray | None = None,
+        x_test: np.ndarray | None = None,
+        y_test: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """
         Optimizes a portion of poisoned samples from x_train to make a model classify x_target
@@ -153,6 +155,9 @@ class SleeperAgentAttack(GradientMatchingAttack):
                  Here, x_train are the samples selected from target class
                  in training data.
         """
+        if x_train is None or y_train is None or x_test is None or y_test is None:
+            raise ValueError("x_train, y_train, x_test and y_test must be provided for SleeperAgentAttack.poison.")
+
         # Apply Normalisation
         x_train = np.copy(x_train)
         if isinstance(self.substitute_classifier.preprocessing, StandardisationMeanStdPyTorch):
@@ -312,7 +317,7 @@ class SleeperAgentAttack(GradientMatchingAttack):
         y_test: np.ndarray,
         batch_size: int = 128,
         epochs: int = 80,
-    ) -> "PyTorchClassifier":
+    ) -> PyTorchClassifier:
         """
         Creates a new model.
 
@@ -341,7 +346,7 @@ class SleeperAgentAttack(GradientMatchingAttack):
 
     # This function is responsible for returning indices of poison images with maximum gradient norm
     def _select_poison_indices(
-        self, classifier: "CLASSIFIER_NEURALNETWORK_TYPE", x_samples: np.ndarray, y_samples: np.ndarray, num_poison: int
+        self, classifier: CLASSIFIER_NEURALNETWORK_TYPE, x_samples: np.ndarray, y_samples: np.ndarray, num_poison: int
     ) -> np.ndarray:
         """
         Select indices of poisoned samples

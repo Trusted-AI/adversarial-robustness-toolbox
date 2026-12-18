@@ -20,7 +20,8 @@ This module implements a Hidden Trigger Backdoor attack on Neural Networks.
 
 | Paper link: https://arxiv.org/abs/1910.00033
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING
@@ -30,10 +31,10 @@ from tqdm.auto import trange
 
 from art.attacks.attack import PoisoningAttackWhiteBox
 from art.attacks.poisoning.backdoor_attack import PoisoningAttackBackdoor
+from art.attacks.poisoning.hidden_trigger_backdoor.loss_meter import LossMeter
 from art.estimators import BaseEstimator, NeuralNetworkMixin
 from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.classification.keras import KerasClassifier
-from art.attacks.poisoning.hidden_trigger_backdoor.loss_meter import LossMeter
 from art.utils import check_and_transform_label_format
 
 if TYPE_CHECKING:
@@ -57,7 +58,7 @@ class HiddenTriggerBackdoorKeras(PoisoningAttackWhiteBox):
 
     def __init__(
         self,
-        classifier: "KerasClassifier" | "TensorFlowV2Classifier",
+        classifier: KerasClassifier | TensorFlowV2Classifier,
         target: np.ndarray,
         source: np.ndarray,
         feature_layer: str | int,
@@ -248,11 +249,9 @@ class HiddenTriggerBackdoorKeras(PoisoningAttackWhiteBox):
                     poison_samples = np.clip(poison_samples, min_val, max_val)
 
                 if i % self.print_iter == 0:
-                    print(
-                        f"Batch: {batch_id} | i: {i:5d} | \
+                    print(f"Batch: {batch_id} | i: {i:5d} | \
                         LR: {learning_rate:2.5f} | \
-                        Loss Val: {losses.val:5.3f} | Loss Avg: {losses.avg:5.3f}"
-                    )
+                        Loss Val: {losses.val:5.3f} | Loss Avg: {losses.avg:5.3f}")
 
                 if loss < self.stopping_threshold or i == (self.max_iter - 1):
                     print(f"Max_Loss: {loss}")

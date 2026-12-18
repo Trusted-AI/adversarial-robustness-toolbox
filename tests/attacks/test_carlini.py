@@ -15,7 +15,6 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 import unittest
@@ -24,23 +23,28 @@ import unittest
 # import keras.backend as k
 import numpy as np
 
-from art.attacks.evasion.carlini import CarliniL0Method, CarliniL2Method, CarliniLInfMethod
+from art.attacks.evasion.carlini import (
+    CarliniL0Method,
+    CarliniL2Method,
+    CarliniLInfMethod,
+)
+from art.estimators.classification.classifier import ClassGradientsMixin
 
 # from art.estimators.classification.keras import KerasClassifier
 from art.estimators.estimator import BaseEstimator
-from art.estimators.classification.classifier import ClassGradientsMixin
 from art.utils import random_targets
-
-# from art.utils import to_categorical
-
-from tests.utils import TestBase, master_seed
-from tests.utils import get_image_classifier_tf
-
-from tests.utils import get_image_classifier_pt
 
 # from test.utils import get_image_classifier_kr
 # from tests.utils import get_tabular_classifier_tf, get_tabular_classifier_kr, get_tabular_classifier_pt
 from tests.attacks.utils import backend_test_classifier_type_check_fail
+
+# from art.utils import to_categorical
+from tests.utils import (
+    TestBase,
+    get_image_classifier_pt,
+    get_image_classifier_tf,
+    master_seed,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -712,14 +716,14 @@ class TestCarlini(TestBase):
         params = {"y": random_targets(self.y_test_mnist, tfc.nb_classes)}
         x_test_adv = cl0m.generate(self.x_test_mnist, **params)
         self.assertFalse((self.x_test_mnist == x_test_adv).all())
-        # self.assertLessEqual(np.amax(x_test_adv), 1.0)
-        # self.assertGreaterEqual(np.amin(x_test_adv), 0.0)
+        self.assertLessEqual(np.amax(x_test_adv), 1.0)
+        self.assertGreaterEqual(np.amin(x_test_adv), 0.0)
         target = np.argmax(params["y"], axis=1)
-        # y_pred_adv = np.argmax(tfc.predict(x_test_adv), axis=1)
-        # logger.debug("CW0 Target: %s", target)
-        # logger.debug("CW0 Actual: %s", y_pred_adv)
-        # logger.info("CW0 Success Rate: %.2f", (np.sum(target == y_pred_adv) / float(len(target))))
-        # self.assertTrue((target == y_pred_adv).any())
+        y_pred_adv = np.argmax(tfc.predict(x_test_adv), axis=1)
+        logger.debug("CW0 Target: %s", target)
+        logger.debug("CW0 Actual: %s", y_pred_adv)
+        logger.info("CW0 Success Rate: %.2f", (np.sum(target == y_pred_adv) / float(len(target))))
+        self.assertTrue((target == y_pred_adv).any())
 
         # Second attack, no batching
         cl0m = CarliniL0Method(

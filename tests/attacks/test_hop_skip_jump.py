@@ -15,26 +15,30 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 import unittest
+
 import keras.backend as k
 import numpy as np
 
 from art.attacks.evasion.hop_skip_jump import HopSkipJump
-from art.estimators.estimator import BaseEstimator
 from art.estimators.classification import ClassifierMixin
+from art.estimators.estimator import BaseEstimator
 
 # from art.estimators.classification.keras import KerasClassifier
 from art.utils import random_targets
-
-from tests.utils import TestBase
-from tests.utils import get_image_classifier_tf, get_image_classifier_kr, get_image_classifier_pt
+from tests.attacks.utils import backend_test_classifier_type_check_fail
 
 # from tests.utils import get_tabular_classifier_tf, get_tabular_classifier_kr
-from tests.utils import get_tabular_classifier_pt, master_seed
-from tests.attacks.utils import backend_test_classifier_type_check_fail
+from tests.utils import (
+    TestBase,
+    get_image_classifier_kr,
+    get_image_classifier_pt,
+    get_image_classifier_tf,
+    get_tabular_classifier_pt,
+    master_seed,
+)
 
 logger = logging.getLogger(__name__)
 
@@ -109,7 +113,7 @@ class TestHopSkipJump(TestBase):
 
         # First targeted attack and norm=np.inf
         hsj = HopSkipJump(
-            classifier=tfc, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+            classifier=tfc, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
         )
         params = {"y": random_targets(self.y_test_mnist, tfc.nb_classes)}
         x_test_adv = hsj.generate(self.x_test_mnist, **params)
@@ -182,7 +186,7 @@ class TestHopSkipJump(TestBase):
 
         # Second untargeted attack and norm=np.inf
         hsj = HopSkipJump(
-            classifier=tfc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+            classifier=tfc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
         )
         x_test_adv = hsj.generate(self.x_test_mnist)
 
@@ -272,7 +276,7 @@ class TestHopSkipJump(TestBase):
 
         # First targeted attack and norm=np.inf
         hsj = HopSkipJump(
-            classifier=krc, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+            classifier=krc, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
         )
         params = {"y": random_targets(self.y_test_mnist, krc.nb_classes)}
         x_test_adv = hsj.generate(self.x_test_mnist, **params)
@@ -345,7 +349,7 @@ class TestHopSkipJump(TestBase):
 
         # Second untargeted attack and norm=np.inf
         hsj = HopSkipJump(
-            classifier=krc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+            classifier=krc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
         )
         x_test_adv = hsj.generate(self.x_test_mnist)
 
@@ -434,7 +438,7 @@ class TestHopSkipJump(TestBase):
     #     self.assertGreater(float(np.sum(np.abs(unmask_diff))), 0.0)
     #
     #     # First targeted attack and norm=np.inf
-    #     hsj = HopSkipJump(classifier=ptc, targeted=True, max_iter=5, max_eval=100, init_eval=10, norm=np.Inf,
+    #     hsj = HopSkipJump(classifier=ptc, targeted=True, max_iter=5, max_eval=100, init_eval=10, norm=np.inf,
     #     verbose=False)
     #     params = {"y": random_targets(self.y_test_mnist, ptc.nb_classes)}
     #     x_test_adv = hsj.generate(x_test, **params)
@@ -506,7 +510,7 @@ class TestHopSkipJump(TestBase):
     #     self.assertGreater(float(np.sum(np.abs(unmask_diff))), 0.0)
     #
     #     # Second untargeted attack and norm=np.inf
-    #     hsj = HopSkipJump(classifier=ptc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf,
+    #     hsj = HopSkipJump(classifier=ptc, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf,
     #     verbose=False)
     #     x_test_adv = hsj.generate(x_test)
     #
@@ -581,7 +585,7 @@ class TestHopSkipJump(TestBase):
     #
     #     # Norm=np.inf
     #     attack = HopSkipJump(
-    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
     #     )
     #     x_test_adv = attack.generate(self.x_test_iris)
     #     self.assertFalse((self.x_test_iris == x_test_adv).all())
@@ -614,7 +618,7 @@ class TestHopSkipJump(TestBase):
     #
     #     # Norm=np.inf
     #     attack = HopSkipJump(
-    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
     #     )
     #     x_test_adv = attack.generate(self.x_test_iris)
     #     self.assertFalse((self.x_test_iris == x_test_adv).all())
@@ -644,7 +648,7 @@ class TestHopSkipJump(TestBase):
     #
     #     # Test untargeted attack and norm=np.inf
     #     attack = HopSkipJump(
-    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+    #         classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
     #     )
     #     x_test_adv = attack.generate(self.x_test_iris)
     #     self.assertFalse((self.x_test_iris == x_test_adv).all())
@@ -672,7 +676,7 @@ class TestHopSkipJump(TestBase):
     #     # Test targeted attack and norm=np.inf
     #     targets = random_targets(self.y_test_iris, nb_classes=3)
     #     attack = HopSkipJump(
-    #         classifier, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+    #         classifier, targeted=True, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
     #     )
     #     x_test_adv = attack.generate(self.x_test_iris, **{"y": targets})
     #     self.assertFalse((self.x_test_iris == x_test_adv).all())
@@ -706,7 +710,7 @@ class TestHopSkipJump(TestBase):
 
         # Norm=np.inf
         attack = HopSkipJump(
-            classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+            classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
         )
         x_test_adv = attack.generate(x_test)
         self.assertFalse((x_test == x_test_adv).all())
@@ -725,7 +729,6 @@ class TestHopSkipJump(TestBase):
         # from sklearn.tree import DecisionTreeClassifier, ExtraTreeClassifier
         # from sklearn.ensemble import AdaBoostClassifier, BaggingClassifier, ExtraTreesClassifier
         # from sklearn.ensemble import GradientBoostingClassifier, RandomForestClassifier
-
         from art.estimators.classification.scikitlearn import SklearnClassifier
 
         scikitlearn_test_cases = [
@@ -765,7 +768,7 @@ class TestHopSkipJump(TestBase):
 
             # Norm=np.inf
             attack = HopSkipJump(
-                classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.Inf, verbose=False
+                classifier, targeted=False, max_iter=20, max_eval=100, init_eval=10, norm=np.inf, verbose=False
             )
             x_test_adv = attack.generate(self.x_test_iris)
             self.assertFalse((self.x_test_iris == x_test_adv).all())
@@ -814,7 +817,7 @@ class TestHopSkipJump(TestBase):
         with self.assertRaises(ValueError):
             _ = HopSkipJump(ptc, init_size=-1)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             _ = HopSkipJump(ptc, verbose="true")
 
     def test_1_classifier_type_check_fail(self):

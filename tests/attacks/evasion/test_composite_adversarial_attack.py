@@ -21,9 +21,8 @@ import numpy as np
 import pytest
 
 from art.attacks.evasion import CompositeAdversarialAttackPyTorch
-from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.classification.classifier import ClassifierMixin
-
+from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from tests.attacks.utils import backend_test_classifier_type_check_fail
 from tests.utils import ARTTestException, get_cifar10_image_classifier_pt
 
@@ -41,7 +40,7 @@ def fix_get_cifar10_subset(get_cifar10_dataset):
 @pytest.mark.skip_framework("tensorflow2", "keras", "non_dl_frameworks", "kerastf", "huggingface")
 def test_generate(art_warning, fix_get_cifar10_subset):
     try:
-        (x_train, y_train, x_test, y_test) = fix_get_cifar10_subset
+        x_train, y_train, x_test, y_test = fix_get_cifar10_subset
 
         classifier = get_cifar10_image_classifier_pt(from_logits=False, load_init=True)
         attack = CompositeAdversarialAttackPyTorch(classifier)

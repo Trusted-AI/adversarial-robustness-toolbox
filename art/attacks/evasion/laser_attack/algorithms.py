@@ -20,11 +20,17 @@ This module implements the greedy search algorithm of the `LaserBeam` attack.
 
 | Paper link: https://arxiv.org/abs/2103.06504
 """
+
 from __future__ import annotations
 
 import numpy as np
 
-from art.attacks.evasion.laser_attack.utils import AdversarialObject, AdvObjectGenerator, DebugInfo, ImageGenerator
+from art.attacks.evasion.laser_attack.utils import (
+    AdversarialObject,
+    AdvObjectGenerator,
+    DebugInfo,
+    ImageGenerator,
+)
 
 
 def greedy_search(

@@ -18,6 +18,7 @@
 """
 This module implements EoT of adding Gaussian noise with uniformly sampled standard deviation.
 """
+
 from __future__ import annotations
 
 import logging
@@ -66,8 +67,8 @@ class EoTGaussianNoisePyTorch(EoTPyTorch):
         self._check_params()
 
     def _transform(
-        self, x: "torch.Tensor", y: "torch.Tensor" | list[dict[str, "torch.Tensor"]] | None, **kwargs
-    ) -> tuple["torch.Tensor", "torch.Tensor" | list[dict[str, "torch.Tensor"]] | None]:
+        self, x: torch.Tensor, y: torch.Tensor | list[dict[str, torch.Tensor]] | None, **kwargs
+    ) -> tuple[torch.Tensor, torch.Tensor | list[dict[str, torch.Tensor]] | None]:
         """
         Transformation of an image with randomly sampled Gaussian noise.
 

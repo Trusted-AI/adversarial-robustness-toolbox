@@ -25,10 +25,11 @@ manifold.
     see https://arxiv.org/abs/1802.00420 . For details on how to evaluate classifier security in general, see
     https://arxiv.org/abs/1902.06705
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import tqdm
@@ -37,7 +38,7 @@ from art.config import ART_NUMPY_DTYPE
 from art.defences.preprocessor.preprocessor import Preprocessor
 
 if TYPE_CHECKING:
-    from art.utils import CLIP_VALUES_TYPE, CLASSIFIER_NEURALNETWORK_TYPE
+    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE, CLIP_VALUES_TYPE
 
 
 logger = logging.getLogger(__name__)
@@ -54,13 +55,13 @@ class PixelDefend(Preprocessor):
         https://arxiv.org/abs/1902.06705
     """
 
-    params = ["clip_values", "eps", "pixel_cnn", "verbose"]
+    params: ClassVar[list[str]] = ["clip_values", "eps", "pixel_cnn", "verbose"]
 
     def __init__(
         self,
-        clip_values: "CLIP_VALUES_TYPE" = (0.0, 1.0),
+        clip_values: CLIP_VALUES_TYPE = (0.0, 1.0),
         eps: int = 16,
-        pixel_cnn: "CLASSIFIER_NEURALNETWORK_TYPE" | None = None,
+        pixel_cnn: CLASSIFIER_NEURALNETWORK_TYPE | None = None,
         batch_size: int = 128,
         apply_fit: bool = False,
         apply_predict: bool = True,
@@ -112,9 +113,10 @@ class PixelDefend(Preprocessor):
             for feat_index in range(x.shape[1]):
                 # Set up the search space
                 f_probs = probs[i, feat_index, :]
+                value = int(x_i[feat_index])
                 f_range = range(
-                    int(max(x_i[feat_index] - self.eps, 0)),
-                    int(min(x_i[feat_index] + self.eps, 255) + 1),
+                    max(value - self.eps, 0),
+                    min(value + self.eps, 255) + 1,
                 )
 
                 # Look in the search space
@@ -126,6 +128,8 @@ class PixelDefend(Preprocessor):
                         best_idx = idx
 
                 # Update result
+                if best_idx < 0:
+                    raise RuntimeError(f"PixelDefend found no valid candidate. " f"value={value}, eps={self.eps}")
                 x_i[feat_index] = best_idx
 
             # Update in batch
@@ -166,4 +170,4 @@ class PixelDefend(Preprocessor):
             raise ValueError("The batch size `batch_size` has to be positive.")
 
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")

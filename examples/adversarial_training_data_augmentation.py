@@ -4,15 +4,15 @@ This is an example of how to use ART and Keras to perform adversarial training u
 
 import keras
 import numpy as np
-from keras.layers import Conv2D, Dense, Flatten, MaxPooling2D, Input, BatchNormalization
+from keras.layers import BatchNormalization, Conv2D, Dense, Flatten, Input, MaxPooling2D
 from keras.models import Model
 from keras.preprocessing.image import ImageDataGenerator
 from keras.regularizers import l2
 
 from art.attacks.evasion import ProjectedGradientDescent
-from art.estimators.classification import KerasClassifier
 from art.data_generators import KerasDataGenerator
 from art.defences.trainer import AdversarialTrainer
+from art.estimators.classification import KerasClassifier
 from art.utils import load_cifar10
 
 
@@ -49,7 +49,7 @@ def build_model(input_shape=(32, 32, 3), nb_classes=10):
 
 
 # Load data and normalize
-(x_train, y_train), (x_test, y_test), min_, max_ = load_cifar10()
+(x_train, y_train), (x_test, y_test), min_, _unused_max = load_cifar10()
 
 # Build a Keras image augmentation object and wrap it in ART
 batch_size = 50

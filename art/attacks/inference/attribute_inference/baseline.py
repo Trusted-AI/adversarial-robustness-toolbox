@@ -18,24 +18,29 @@
 """
 This module implements attribute inference attacks.
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import Any, TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from sklearn.ensemble import RandomForestClassifier, RandomForestRegressor
-from sklearn.ensemble import GradientBoostingClassifier, GradientBoostingRegressor
-from sklearn.linear_model import LogisticRegression, LinearRegression
-from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
-from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
-from sklearn.svm import SVC, SVR
-from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
 from sklearn.compose import ColumnTransformer
+from sklearn.ensemble import (
+    GradientBoostingClassifier,
+    GradientBoostingRegressor,
+    RandomForestClassifier,
+    RandomForestRegressor,
+)
+from sklearn.linear_model import LinearRegression, LogisticRegression
+from sklearn.neighbors import KNeighborsClassifier, KNeighborsRegressor
+from sklearn.preprocessing import OneHotEncoder, OrdinalEncoder
+from sklearn.svm import SVC, SVR
+from sklearn.tree import DecisionTreeClassifier, DecisionTreeRegressor
 
+from art.attacks.attack import AttributeInferenceAttack
 from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.regression import RegressorMixin
-from art.attacks.attack import AttributeInferenceAttack
 from art.utils import (
     check_and_transform_label_format,
     float_to_categorical,
@@ -69,7 +74,7 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
     def __init__(
         self,
         attack_model_type: str = "nn",
-        attack_model: "CLASSIFIER_TYPE" | "REGRESSOR_TYPE" | None = None,
+        attack_model: CLASSIFIER_TYPE | REGRESSOR_TYPE | None = None,
         attack_feature: int | slice = 0,
         is_continuous: bool | None = False,
         non_numerical_features: list[int] | None = None,
@@ -214,9 +219,9 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
 
         if self._attack_model_type == "nn":
             import torch
-            from torch import nn
-            from torch import optim
+            from torch import nn, optim
             from torch.utils.data import DataLoader
+
             from art.utils import to_cuda
 
             if self._is_continuous:
@@ -334,7 +339,8 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
 
         if self._attack_model_type == "nn":
             from torch.utils.data import DataLoader
-            from art.utils import to_cuda, from_cuda
+
+            from art.utils import from_cuda, to_cuda
 
             self.attack_model.eval()  # type: ignore
             predictions: np.ndarray = np.array([])
@@ -351,7 +357,7 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
                     predictions = np.vstack((predictions, predicted.detach().numpy()))
                 if not self._is_continuous:
                     idx = np.argmax(predictions, axis=-1)
-                    predictions = np.zeros(predictions.shape)
+                    predictions = np.zeros_like(predictions)
                     predictions[np.arange(predictions.shape[0]), idx] = 1
         elif self.attack_model is not None:
             predictions = self.attack_model.predict(x_test)
@@ -371,13 +377,11 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
                     predictions = check_and_transform_label_format(
                         predictions, nb_classes=len(self._values), return_one_hot=True
                     )
-                i = 0
                 # replace 1-hot encoded prediction with multi-column feature value
-                for column in predictions.T:
+                for i, column in enumerate(predictions.T):
                     # possible values for ith column
                     for index in range(len(self._values[i])):
                         np.place(column, [column == index], self._values[i][index])
-                    i += 1
         return np.array(predictions)
 
     def _get_attack_dataset(self, feature, label=None):
@@ -417,7 +421,7 @@ class AttributeInferenceBaseline(AttributeInferenceAttack):
         super()._check_params()
 
         if not isinstance(self._is_continuous, bool):
-            raise ValueError("is_continuous must be a boolean.")
+            raise TypeError("is_continuous must be a boolean.")
 
         if self._attack_model_type not in ["nn", "rf", "gb", "lr", "dt", "knn", "svm"]:
             raise ValueError("Illegal value for parameter `attack_model_type`.")

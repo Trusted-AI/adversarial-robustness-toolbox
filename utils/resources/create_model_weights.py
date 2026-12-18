@@ -40,7 +40,9 @@ def main_mnist_binary():
     model.add(Flatten())
     model.add(Dense(1, activation="sigmoid"))
 
-    model.compile(loss="binary_crossentropy", optimizer=tf.keras.optimizers.Adam(learning_rate=0.01), metrics=["accuracy"])
+    model.compile(
+        loss="binary_crossentropy", optimizer=tf.keras.optimizers.Adam(learning_rate=0.01), metrics=["accuracy"]
+    )
 
     (x_train, y_train), (_, _), _, _ = load_dataset("mnist")
 
@@ -87,7 +89,9 @@ def main_diabetes():
     model.add(Dense(10, activation="relu"))
     model.add(Dense(1))
 
-    model.compile(loss="mean_squared_error", optimizer=tf.keras.optimizers.Adam(learning_rate=0.01), metrics=["accuracy"])
+    model.compile(
+        loss="mean_squared_error", optimizer=tf.keras.optimizers.Adam(learning_rate=0.01), metrics=["accuracy"]
+    )
 
     (x_train, y_train), (_, _), _, _ = load_dataset("diabetes")
 
@@ -134,7 +138,7 @@ def create_scikit_model_weights():
         "extraTreesClassifier": ExtraTreesClassifier(n_estimators=10),
         "gradientBoostingClassifier": GradientBoostingClassifier(n_estimators=10),
         "randomForestClassifier": RandomForestClassifier(n_estimators=10),
-        "logisticRegression": LogisticRegression(solver="lbfgs", multi_class="auto"),
+        "logisticRegression": LogisticRegression(solver="lbfgs"),
         "svc": SVC(gamma="auto"),
         "linearSVC": LinearSVC(),
     }
@@ -148,31 +152,27 @@ def create_scikit_model_weights():
 
     for model_name, model in clipped_models.items():
         model.fit(X=x_train_iris, y=y_train_iris)
-        pickle.dump(
-            model,
-            open(
-                os.path.join(
-                    os.path.dirname(os.path.dirname(__file__)),
-                    "resources/models/scikit/",
-                    "scikit-" + model_name + "-iris-clipped-eq-1.6.1.pickle",
-                ),
-                "wb",
+        with open(
+            os.path.join(
+                os.path.dirname(os.path.dirname(__file__)),
+                "resources/models/scikit/",
+                "scikit-" + model_name + "-iris-clipped-eq-1.9.1.pickle",
             ),
-        )
+            "wb",
+        ) as f:
+            pickle.dump(model, f)
 
     for model_name, model in unclipped_models.items():
         model.fit(X=x_train_iris, y=y_train_iris)
-        pickle.dump(
-            model,
-            open(
-                os.path.join(
-                    os.path.dirname(os.path.dirname(__file__)),
-                    "resources/models/scikit/",
-                    "scikit-" + model_name + "-iris-unclipped-eq-1.6.1.pickle",
-                ),
-                "wb",
+        with open(
+            os.path.join(
+                os.path.dirname(os.path.dirname(__file__)),
+                "resources/models/scikit/",
+                "scikit-" + model_name + "-iris-unclipped-eq-1.9.1.pickle",
             ),
-        )
+            "wb",
+        ) as f:
+            pickle.dump(model, f)
 
 
 if __name__ == "__main__":

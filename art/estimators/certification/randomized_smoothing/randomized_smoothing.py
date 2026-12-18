@@ -20,11 +20,11 @@ This module implements Randomized Smoothing applied to classifier predictions.
 
 | Paper link: https://arxiv.org/abs/1902.02918
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
 
-from abc import ABC
+from __future__ import annotations
+
 import logging
-
+from abc import ABC
 
 import numpy as np
 from scipy.stats import norm
@@ -213,7 +213,7 @@ class RandomizedSmoothingMixin(ABC):
 
         # convert to binary predictions
         idx = np.argmax(predictions, axis=-1)
-        pred = np.zeros(predictions.shape)
+        pred = np.zeros_like(predictions)
         pred[np.arange(pred.shape[0]), idx] = 1
 
         # get class counts

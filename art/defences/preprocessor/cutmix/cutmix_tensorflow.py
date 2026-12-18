@@ -24,10 +24,11 @@ This module implements the CutMix data augmentation defence in TensorFlow.
     see https://arxiv.org/abs/1803.09868 . For details on how to evaluate classifier security in general, see
     https://arxiv.org/abs/1902.06705
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import tqdm
@@ -52,7 +53,7 @@ class CutMixTensorFlowV2(PreprocessorTensorFlowV2):
         https://arxiv.org/abs/1902.06705
     """
 
-    params = ["num_classes", "alpha", "probability", "channels_first", "verbose"]
+    params: ClassVar[list[str]] = ["num_classes", "alpha", "probability", "channels_first", "verbose"]
 
     def __init__(
         self,
@@ -83,7 +84,7 @@ class CutMixTensorFlowV2(PreprocessorTensorFlowV2):
         self.verbose = verbose
         self._check_params()
 
-    def forward(self, x: "tf.Tensor", y: "tf.Tensor" | None = None) -> tuple["tf.Tensor", "tf.Tensor" | None]:
+    def forward(self, x: tf.Tensor, y: tf.Tensor | None = None) -> tuple[tf.Tensor, tf.Tensor | None]:
         """
         Apply CutMix data augmentation to sample `x`.
 

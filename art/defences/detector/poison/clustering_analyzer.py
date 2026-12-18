@@ -18,7 +18,8 @@
 """
 This module implements methodologies to analyze clusters and determine whether they are poisonous.
 """
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+
+from __future__ import annotations
 
 import logging
 from enum import Enum, unique
@@ -114,12 +115,12 @@ def analyze_by_size(separated_clusters: list[np.ndarray]) -> tuple[np.ndarray, n
         assigned_clean = assign_class(clusters, clean_clusters, poison_clusters)
         all_assigned_clean.append(assigned_clean)
 
-        # Generate report for this class:
-        report_class = {}
-        for cluster_id in range(nb_clusters):
-            ptc = sizes[cluster_id] / total_dp_in_class
-            susp = cluster_id in poison_clusters
-            dict_i = dict(ptc_data_in_cluster=round(ptc, 2), suspicious_cluster=susp)
+            # Generate report for this class:
+            report_class = {}
+            for cluster_id in range(nb_clusters):
+                ptc = sizes[cluster_id] / total_dp_in_class
+                susp = np.isin(cluster_id, poison_clusters[0])
+                dict_i = {"ptc_data_in_cluster": round(ptc, 2), "suspicious_cluster": susp}
 
             dict_cluster: dict[str, dict[str, int]] = {"cluster_" + str(cluster_id): dict_i}
             report_class.update(dict_cluster)
@@ -171,15 +172,15 @@ def analyze_by_distance(
         cluster0_is_poison = False
         cluster1_is_poison = False
 
-        dict_k = {}
-        dict_cluster_0 = dict(cluster0_distance_to_its_class=str(cluster0_distance))
-        dict_cluster_1 = dict(cluster1_distance_to_its_class=str(cluster1_distance))
-        for k, center in enumerate(cluster_centers):
-            if k == i:
-                pass
-            else:
-                cluster0_distance_to_k = np.linalg.norm(cluster0_center - center)
-                cluster1_distance_to_k = np.linalg.norm(cluster1_center - center)
+            dict_k = {}
+            dict_cluster_0 = {"cluster0_distance_to_its_class": str(cluster0_distance)}
+            dict_cluster_1 = {"cluster1_distance_to_its_class": str(cluster1_distance)}
+            for k, center in enumerate(cluster_centers):
+                if k == i:
+                    pass
+                else:
+                    cluster0_distance_to_k = np.linalg.norm(cluster0_center - center)
+                    cluster1_distance_to_k = np.linalg.norm(cluster1_center - center)
 
                 if cluster0_distance_to_k < cluster0_distance and cluster1_distance_to_k > cluster1_distance:
                     cluster0_is_poison = True
@@ -195,8 +196,8 @@ def analyze_by_distance(
                 dict_k.update(dict_cluster_0)
                 dict_k.update(dict_cluster_1)
 
-        report_class = dict(cluster_0=dict_cluster_0, cluster_1=dict_cluster_1)
-        report["Class_" + str(i)] = report_class
+            report_class = {"cluster_0": dict_cluster_0, "cluster_1": dict_cluster_1}
+            report["Class_" + str(i)] = report_class
 
         poison_clusters = []
         if cluster0_is_poison:
@@ -267,12 +268,12 @@ def analyze_by_relative_size(
         assigned_clean = assign_class(clusters, clean_clusters[0], poison_clusters[0])
         all_assigned_clean.append(assigned_clean)
 
-        # Generate report for this class:
-        report_class = {}
-        for cluster_id in range(nb_clusters):
-            ptc = sizes[cluster_id] / total_dp_in_class
-            susp = cluster_id in poison_clusters
-            dict_i = dict(ptc_data_in_cluster=round(ptc, 2), suspicious_cluster=susp)
+            # Generate report for this class:
+            report_class = {}
+            for cluster_id in range(nb_clusters):
+                ptc = sizes[cluster_id] / total_dp_in_class
+                susp = np.isin(cluster_id, poison_clusters[0])
+                dict_i = {"ptc_data_in_cluster": round(ptc, 2), "suspicious_cluster": susp}
 
             dict_cluster = {"cluster_" + str(cluster_id): dict_i}
             report_class.update(dict_cluster)
@@ -341,13 +342,13 @@ def analyze_by_silhouette_score(
         poison_clusters = np.where(percentages < size_threshold)
         clean_clusters = np.where(percentages >= size_threshold)
 
-        # Generate report for class
-        silhouette_avg = round(silhouette_score(activations, clusters), r_silhouette)
-        dict_i: dict[str, Any] = dict(
-            sizes_clusters=str(bins),
-            ptc_cluster=str(percentages),
-            avg_silhouette_score=str(silhouette_avg),
-        )
+            # Generate report for class
+            silhouette_avg = round(silhouette_score(activations, clusters), r_silhouette)
+            dict_i: dict[str, Any] = {
+                "sizes_clusters": str(bins),
+                "ptc_cluster": str(percentages),
+                "avg_silhouette_score": str(silhouette_avg),
+            }
 
         if np.shape(poison_clusters)[1] != 0:
             # Relative size of the clusters is suspicious

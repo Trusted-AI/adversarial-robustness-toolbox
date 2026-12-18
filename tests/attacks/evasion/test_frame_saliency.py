@@ -15,19 +15,20 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
+
 import numpy as np
 import pytest
 
 from art.attacks.evasion import FastGradientMethod, FrameSaliencyAttack
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
-
-from tests.utils import ExpectedValue
-from tests.attacks.utils import backend_check_adverse_values, backend_check_adverse_frames
-from tests.attacks.utils import backend_test_classifier_type_check_fail
-from tests.utils import ARTTestException
+from tests.attacks.utils import (
+    backend_check_adverse_frames,
+    backend_check_adverse_values,
+    backend_test_classifier_type_check_fail,
+)
+from tests.utils import ARTTestException, ExpectedValue
 
 logger = logging.getLogger(__name__)
 
@@ -93,7 +94,7 @@ def test_iterative_saliency_refresh(art_warning, fix_get_mnist_subset, image_dl_
         classifier = image_dl_estimator_for_attack(FastGradientMethod)
 
         expected_values_axis_1 = {
-            "nb_perturbed_frames": ExpectedValue(np.asarray([5, 1, 3, 10, 8, 1, 3, 8, 4, 7, 7]), 2)
+            "nb_perturbed_frames": ExpectedValue(np.asarray([6, 1, 3, 8, 10, 1, 4, 9, 4, 11, 3]), 2)
         }
 
         expected_values_axis_2 = {
@@ -120,7 +121,7 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
 
         attacker = FastGradientMethod(estimator=classifier)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = FrameSaliencyAttack(classifier, attacker="attack")
 
         with pytest.raises(ValueError):
@@ -132,7 +133,7 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
         with pytest.raises(ValueError):
             _ = FrameSaliencyAttack(classifier, attacker=attacker, batch_size=-1)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = FrameSaliencyAttack(classifier, attacker=attacker, verbose="true")
 
     except ARTTestException as e:

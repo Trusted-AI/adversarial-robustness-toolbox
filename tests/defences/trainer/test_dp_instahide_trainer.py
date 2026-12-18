@@ -15,16 +15,19 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
-import pytest
 import logging
 
-from art.defences.preprocessor import Mixup, Cutout
+import pytest
+
+from art.defences.preprocessor import Cutout, Mixup
 from art.defences.trainer import DPInstaHideTrainer
-from art.estimators.classification import PyTorchClassifier, TensorFlowV2Classifier, KerasClassifier
-from tests.utils import ARTTestException
-from tests.utils import get_image_classifier_hf
+from art.estimators.classification import (
+    KerasClassifier,
+    PyTorchClassifier,
+    TensorFlowV2Classifier,
+)
+from tests.utils import ARTTestException, get_image_classifier_hf
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +57,7 @@ def get_mnist_classifier(framework):
 
         elif framework == "tensorflow2":
             import tensorflow as tf
-            from tensorflow.keras import layers, Sequential
+            from tensorflow.keras import Sequential, layers
 
             model = Sequential()
             model.add(layers.Conv2D(1, kernel_size=(7, 7), activation="relu", input_shape=(28, 28, 1)))
@@ -71,7 +74,7 @@ def get_mnist_classifier(framework):
 
         elif framework in ("keras", "kerastf"):
             import tensorflow as tf
-            from tensorflow.keras import layers, Sequential
+            from tensorflow.keras import Sequential, layers
 
             model = Sequential()
             model.add(layers.Conv2D(1, kernel_size=(7, 7), activation="relu", input_shape=(28, 28, 1)))
@@ -94,9 +97,7 @@ def get_mnist_classifier(framework):
 
 @pytest.mark.only_with_platform("pytorch", "tensorflow2", "keras", "kerastf", "huggingface")
 @pytest.mark.parametrize("noise", ["gaussian", "laplacian", "exponential"])
-def test_dp_instahide_single_aug(
-    art_warning, get_mnist_classifier, get_default_mnist_subset, get_default_cifar10_subset, noise, framework
-):
+def test_dp_instahide_single_aug(art_warning, get_mnist_classifier, get_default_mnist_subset, noise, framework):
     classifier = get_mnist_classifier()
 
     (x_train, y_train), (_, _) = get_default_mnist_subset
@@ -109,12 +110,19 @@ def test_dp_instahide_single_aug(
     except ARTTestException as e:
         art_warning(e)
 
+    finally:
+        del trainer
+        del classifier
+
+        if framework in ("tensorflow2", "keras", "kerastf"):
+            import tensorflow as tf
+
+            tf.keras.backend.clear_session()
+
 
 @pytest.mark.only_with_platform("pytorch", "tensorflow2", "keras", "kerastf", "huggingface")
 @pytest.mark.parametrize("noise", ["gaussian", "laplacian", "exponential"])
-def test_dp_instahide_multiple_aug(
-    art_warning, get_mnist_classifier, get_default_mnist_subset, get_default_cifar10_subset, noise, framework
-):
+def test_dp_instahide_multiple_aug(art_warning, get_mnist_classifier, get_default_mnist_subset, noise, framework):
     classifier = get_mnist_classifier()
 
     (x_train, y_train), (_, _) = get_default_mnist_subset
@@ -128,12 +136,19 @@ def test_dp_instahide_multiple_aug(
     except ARTTestException as e:
         art_warning(e)
 
+    finally:
+        del trainer
+        del classifier
+
+        if framework in ("tensorflow2", "keras", "kerastf"):
+            import tensorflow as tf
+
+            tf.keras.backend.clear_session()
+
 
 @pytest.mark.only_with_platform("pytorch", "tensorflow2", "keras", "kerastf", "huggingface")
 @pytest.mark.parametrize("noise", ["gaussian", "laplacian", "exponential"])
-def test_dp_instahide_validation_data(
-    art_warning, get_mnist_classifier, get_default_mnist_subset, get_default_cifar10_subset, noise, framework
-):
+def test_dp_instahide_validation_data(art_warning, get_mnist_classifier, get_default_mnist_subset, noise, framework):
     classifier = get_mnist_classifier()
 
     (x_train, y_train), (x_test, y_test) = get_default_mnist_subset
@@ -145,12 +160,19 @@ def test_dp_instahide_validation_data(
     except ARTTestException as e:
         art_warning(e)
 
+    finally:
+        del trainer
+        del classifier
+
+        if framework in ("tensorflow2", "keras", "kerastf"):
+            import tensorflow as tf
+
+            tf.keras.backend.clear_session()
+
 
 @pytest.mark.only_with_platform("pytorch", "tensorflow2", "keras", "kerastf", "huggingface")
 @pytest.mark.parametrize("noise", ["gaussian", "laplacian", "exponential"])
-def test_dp_instahide_generator(
-    art_warning, get_mnist_classifier, get_default_mnist_subset, get_default_cifar10_subset, noise, framework
-):
+def test_dp_instahide_generator(art_warning, get_mnist_classifier, get_default_mnist_subset, noise, framework):
     from art.data_generators import NumpyDataGenerator
 
     classifier = get_mnist_classifier()
@@ -158,10 +180,19 @@ def test_dp_instahide_generator(
     (x_train, y_train), (_, _) = get_default_mnist_subset
 
     mixup = Mixup(num_classes=10)
-    generator = NumpyDataGenerator(x_train, y_train, batch_size=len(x_train))
+    generator = NumpyDataGenerator(x_train, y_train, batch_size=32)
 
     try:
         trainer = DPInstaHideTrainer(classifier, augmentations=mixup, noise=noise, loc=0, scale=0.1)
         trainer.fit_generator(generator, nb_epochs=1)
     except ARTTestException as e:
         art_warning(e)
+
+    finally:
+        del trainer
+        del classifier
+
+        if framework in ("tensorflow2", "keras", "kerastf"):
+            import tensorflow as tf
+
+            tf.keras.backend.clear_session()

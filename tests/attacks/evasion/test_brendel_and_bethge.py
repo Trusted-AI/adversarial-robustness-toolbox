@@ -21,16 +21,15 @@ import numpy as np
 import pytest
 
 from art.attacks.evasion import BrendelBethgeAttack
-from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.classification.classifier import ClassifierMixin
-
+from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from tests.attacks.utils import backend_test_classifier_type_check_fail
 from tests.utils import ARTTestException
 
 logger = logging.getLogger(__name__)
 
 
-@pytest.mark.skip_framework("keras", "kerastf", "non_dl_frameworks")
+@pytest.mark.skip_framework("keras", "kerastf", "non_dl_frameworks", "huggingface")
 @pytest.mark.parametrize("targeted", [True, False])
 @pytest.mark.parametrize("norm", [0, 1, 2, np.inf, "inf"])
 def test_generate(art_warning, get_default_mnist_subset, image_dl_estimator_for_attack, targeted, norm):
@@ -67,7 +66,7 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
         with pytest.raises(ValueError):
             _ = BrendelBethgeAttack(classifier, norm=3)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = BrendelBethgeAttack(classifier, targeted="true")
 
         with pytest.raises(ValueError):

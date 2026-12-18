@@ -15,21 +15,21 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 import unittest
 
-from sklearn.tree import DecisionTreeClassifier
-from sklearn.datasets import load_digits
 import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.tree import DecisionTreeClassifier
 
 from art.attacks.evasion.decision_tree_attack import DecisionTreeAttack
-from art.estimators.classification.scikitlearn import SklearnClassifier
-from art.estimators.classification.scikitlearn import ScikitlearnDecisionTreeClassifier
-
-from tests.utils import TestBase, master_seed
+from art.estimators.classification.scikitlearn import (
+    ScikitlearnDecisionTreeClassifier,
+    SklearnClassifier,
+)
 from tests.attacks.utils import backend_test_classifier_type_check_fail
+from tests.utils import TestBase, master_seed
 
 logger = logging.getLogger(__name__)
 
@@ -57,11 +57,11 @@ class TestDecisionTreeAttack(TestBase):
         attack = DecisionTreeAttack(clf_art, verbose=False)
         adv = attack.generate(self.X[:25])
         # all crafting should succeed
-        self.assertTrue(np.sum(clf.predict(adv) == clf.predict(self.X[:25])) == 0)
+        self.assertEqual(np.sum(clf.predict(adv) == clf.predict(self.X[:25])), 0)
         targets = np.array([1, 1, 1, 2, 2, 2, 3, 3, 3, 4, 4, 4, 5, 5, 5, 6, 6, 6, 7, 7, 7, 8, 8, 8, 9])
         adv = attack.generate(self.X[:25], targets)
         # all targeted crafting should succeed as well
-        self.assertTrue(np.sum(clf.predict(adv) == targets) == 25.0)
+        self.assertEqual(np.sum(clf.predict(adv) == targets), 25.0)
         # Check that X has not been modified by attack and classifier
         self.assertAlmostEqual(float(np.max(np.abs(x_original - self.X))), 0.0, delta=0.00001)
 
@@ -73,7 +73,7 @@ class TestDecisionTreeAttack(TestBase):
         with self.assertRaises(ValueError):
             _ = DecisionTreeAttack(clf_art, offset=-1)
 
-        with self.assertRaises(ValueError):
+        with self.assertRaises(TypeError):
             _ = DecisionTreeAttack(clf_art, verbose="False")
 
     def test_classifier_type_check_fail(self):

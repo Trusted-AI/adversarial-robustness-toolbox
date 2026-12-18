@@ -24,6 +24,7 @@ and changes in the brightness of the image.
 | Paper link (original DPatch): https://arxiv.org/abs/1806.02299v4
 | Paper link (physical-world patch from Lee & Kolter): https://arxiv.org/abs/1906.11897
 """
+
 from __future__ import annotations
 
 import logging
@@ -34,10 +35,10 @@ from typing import TYPE_CHECKING
 import numpy as np
 from tqdm.auto import trange
 
+from art import config
 from art.attacks.attack import EvasionAttack
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
-from art import config
 from art.summary_writer import SummaryWriter
 
 if TYPE_CHECKING:
@@ -76,7 +77,7 @@ class RobustDPatch(EvasionAttack):
 
     def __init__(
         self,
-        estimator: "OBJECT_DETECTOR_TYPE",
+        estimator: OBJECT_DETECTOR_TYPE,
         patch_shape: tuple[int, int, int] = (40, 40, 3),
         patch_location: tuple[int, int] = (0, 0),
         crop_range: tuple[int, int] = (0, 0),
@@ -121,6 +122,15 @@ class RobustDPatch(EvasionAttack):
         self.learning_rate = learning_rate
         self.max_iter = max_iter
         self.batch_size = batch_size
+        self.verbose = verbose
+        self.patch_location = patch_location
+        self.crop_range = crop_range
+        self.brightness_range = brightness_range
+        self.rotation_weights = rotation_weights
+        self.sample_size = sample_size
+        self._targeted = targeted
+        self._check_params()
+
         if self.estimator.clip_values is None:
             self._patch = np.zeros(shape=patch_shape, dtype=config.ART_NUMPY_DTYPE)
         else:
@@ -130,14 +140,6 @@ class RobustDPatch(EvasionAttack):
                 * (self.estimator.clip_values[1] - self.estimator.clip_values[0])
                 + self.estimator.clip_values[0]
             ).astype(config.ART_NUMPY_DTYPE)
-        self.verbose = verbose
-        self.patch_location = patch_location
-        self.crop_range = crop_range
-        self.brightness_range = brightness_range
-        self.rotation_weights = rotation_weights
-        self.sample_size = sample_size
-        self._targeted = targeted
-        self._check_params()
 
     def generate(  # type: ignore
         self, x: np.ndarray, y: list[dict[str, np.ndarray]] | None = None, **kwargs
@@ -471,22 +473,22 @@ class RobustDPatch(EvasionAttack):
             raise ValueError("The length of patch shape must be 3.")
 
         if not isinstance(self.learning_rate, float):
-            raise ValueError("The learning rate must be of type float.")
+            raise TypeError("The learning rate must be of type float.")
         if self.learning_rate <= 0.0:
             raise ValueError("The learning rate must be greater than 0.0.")
 
         if not isinstance(self.max_iter, int):
-            raise ValueError("The number of optimization steps must be of type int.")
+            raise TypeError("The number of optimization steps must be of type int.")
         if self.max_iter <= 0:
             raise ValueError("The number of optimization steps must be greater than 0.")
 
         if not isinstance(self.batch_size, int):
-            raise ValueError("The batch size must be of type int.")
+            raise TypeError("The batch size must be of type int.")
         if self.batch_size <= 0:
             raise ValueError("The batch size must be greater than 0.")
 
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")
 
         if not isinstance(self.patch_location, (tuple, list)) or not all(
             isinstance(s, int) for s in self.patch_location
@@ -533,9 +535,9 @@ class RobustDPatch(EvasionAttack):
             raise ValueError("At least one of the rotation sampling weights must be strictly greater than zero.")
 
         if not isinstance(self.sample_size, int):
-            raise ValueError("The EOT sample size must be of type int.")
+            raise TypeError("The EOT sample size must be of type int.")
         if self.sample_size <= 0:
             raise ValueError("The EOT sample size must be greater than 0.")
 
         if not isinstance(self.targeted, bool):
-            raise ValueError("The argument `targeted` has to be of type bool.")
+            raise TypeError("The argument `targeted` has to be of type bool.")

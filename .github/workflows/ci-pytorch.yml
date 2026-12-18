@@ -23,53 +23,72 @@ on:
 
 jobs:
   test:
-    runs-on: ubuntu-22.04
+    runs-on: ubuntu-24.04
     strategy:
       fail-fast: false
       matrix:
         include:
-          - name: PyTorch 2.7.1 (Python 3.10)
+          - name: PyTorch 2.12.1 (Python 3.12)
             framework: pytorch
-            python: '3.10'
-            torch: 2.7.1
-            torchvision: 0.22.1
-            torchaudio: 2.7.1
-          - name: PyTorch 2.8.0 (Python 3.10)
+            python: '3.12'
+            torch: 2.12.1
+            torchvision: 0.27.1
+            torchaudio: 2.11.1
+          - name: PyTorch 2.13.0 (Python 3.12)
             framework: pytorch
-            python: '3.10'
-            torch: 2.8.0
-            torchvision: 0.23.0
-            torchaudio: 2.8.0
+            python: '3.12'
+            torch: 2.13.0
+            torchvision: 0.28.0
+            torchaudio: 2.11.1
 
     name: ${{ matrix.name }}
     steps:
       - name: Checkout Repo
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Setup Python
-        uses: actions/setup-python@v5
+        uses: actions/setup-python@v7
         with:
           python-version: ${{ matrix.python }}
+
+      - name: Free up space
+        run: |
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android
+          sudo apt-get clean
 
       - name: Install Dependencies
         run: |
           sudo apt-get update
           sudo apt-get -y -q install ffmpeg libavcodec-extra
-          python -m pip install --upgrade pip setuptools wheel
-          pip install -q -r <(sed '/^torch/d;/^torchvision/d;/^torchaudio/d' requirements_test.txt)
-          pip install torch==${{ matrix.torch }} --index-url https://download.pytorch.org/whl/cpu
-          pip install torchvision==${{ matrix.torchvision }} --index-url https://download.pytorch.org/whl/cpu
-          pip install torchaudio==${{ matrix.torchaudio }} --index-url https://download.pytorch.org/whl/cpu
+
+          python -m venv .venv
+          source .venv/bin/activate
+
+          python -m pip install --upgrade pip
+
+          # Install pinned PyTorch versions first
+          pip install \
+            torch==${{ matrix.torch }} \
+            torchvision==${{ matrix.torchvision }} \
+            torchaudio==${{ matrix.torchaudio }} \
+            --index-url https://download.pytorch.org/whl/cpu
+
+          # Install remaining requirements but do not upgrade
+          # already-installed packages such as torch
+          pip install --upgrade-strategy only-if-needed \
+            -r <(sed '/^torch==/d;/^torchvision==/d;/^torchaudio==/d' requirements_test.txt)
+
+          python -c "import sys; print(sys.executable)"
           pip list
 
       - name: Cache CIFAR-10 dataset
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.art/data/cifar-10-batches-py
           key: cifar10-dataset-cache-v1
 
       - name: Cache MNIST dataset
-        uses: actions/cache@v4
+        uses: actions/cache@v6
         with:
           path: ~/.art/data/mnist.npz
           key: mnist-dataset-cache-v1
@@ -101,10 +120,13 @@ jobs:
           fi
 
       - name: Run Tests
-        run: ./run_tests.sh ${{ matrix.framework }}
+        run: |
+          source .venv/bin/activate
+          ./run_tests.sh ${{ matrix.framework }}
 
       - name: Upload coverage to Codecov
-        uses: codecov/codecov-action@v5
+        uses: codecov/codecov-action@v7
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
+          use_pypi: true

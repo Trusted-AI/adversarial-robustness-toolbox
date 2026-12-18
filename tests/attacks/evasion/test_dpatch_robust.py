@@ -23,7 +23,6 @@ import pytest
 from art.attacks.evasion import RobustDPatch
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
-
 from tests.attacks.utils import backend_test_classifier_type_check_fail
 from tests.utils import ARTTestException
 
@@ -41,7 +40,7 @@ def fix_get_mnist_subset(get_mnist_dataset):
 @pytest.mark.skip_framework("keras", "scikitlearn", "kerastf")
 def test_generate(art_warning, fix_get_mnist_subset, fix_get_rcnn, framework):
     try:
-        (_, _, x_test_mnist, y_test_mnist) = fix_get_mnist_subset
+        _, _, x_test_mnist, y_test_mnist = fix_get_mnist_subset
 
         if framework in ["pytorch", "huggingface"]:
             x_test_mnist = np.transpose(x_test_mnist, (0, 2, 3, 1))
@@ -76,7 +75,7 @@ def test_generate(art_warning, fix_get_mnist_subset, fix_get_rcnn, framework):
 @pytest.mark.skip_framework("keras", "scikitlearn", "kerastf")
 def test_generate_targeted(art_warning, fix_get_mnist_subset, fix_get_rcnn, framework):
     try:
-        (_, _, x_test_mnist, _) = fix_get_mnist_subset
+        _, _, x_test_mnist, _ = fix_get_mnist_subset
 
         if framework in ["pytorch", "huggingface"]:
             x_test_mnist = np.transpose(x_test_mnist, (0, 2, 3, 1))
@@ -251,27 +250,27 @@ def test_check_params(art_warning, fix_get_rcnn):
     try:
         frcnn = fix_get_rcnn
 
-        # with pytest.raises(TypeError):
-        #     _ = RobustDPatch(frcnn, patch_shape=(1.0, 2.0, 3.0))
-        # with pytest.raises(ValueError):
-        #     _ = RobustDPatch(frcnn, patch_shape=(1, 2, 3, 4))
-
         with pytest.raises(ValueError):
+            _ = RobustDPatch(frcnn, patch_shape=(1.0, 2.0, 3.0))
+        with pytest.raises(ValueError):
+            _ = RobustDPatch(frcnn, patch_shape=(1, 2, 3, 4))
+
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, learning_rate=1)
         with pytest.raises(ValueError):
             _ = RobustDPatch(frcnn, learning_rate=-1.0)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, max_iter=1.0)
         with pytest.raises(ValueError):
             _ = RobustDPatch(frcnn, max_iter=-1)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, batch_size=1.0)
         with pytest.raises(ValueError):
             _ = RobustDPatch(frcnn, batch_size=-1)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, verbose="true")
 
         with pytest.raises(ValueError):
@@ -307,12 +306,12 @@ def test_check_params(art_warning, fix_get_rcnn):
         with pytest.raises(ValueError):
             _ = RobustDPatch(frcnn, rotation_weights=(0.0, 0.0, 0.0, 0.0))
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, sample_size=1.0)
         with pytest.raises(ValueError):
             _ = RobustDPatch(frcnn, sample_size=-1)
 
-        with pytest.raises(ValueError):
+        with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, targeted="true")
 
     except ARTTestException as e:

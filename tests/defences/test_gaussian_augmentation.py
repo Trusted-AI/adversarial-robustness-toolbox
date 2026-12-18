@@ -15,7 +15,6 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 import unittest
@@ -23,7 +22,6 @@ import unittest
 import numpy as np
 
 from art.defences.preprocessor import GaussianAugmentation
-
 from tests.utils import master_seed
 
 logger = logging.getLogger(__name__)
@@ -80,9 +78,9 @@ class TestGaussianAugmentation(unittest.TestCase):
         with self.assertRaises(ValueError) as context:
             _ = GaussianAugmentation(augmentation=True, apply_fit=False, apply_predict=True)
 
-        self.assertTrue(
-            "If `augmentation` is `True`, then `apply_fit` must be `True` and `apply_predict`"
-            " must be `False`." in str(context.exception)
+        self.assertIn(
+            "If `augmentation` is `True`, then `apply_fit` must be `True` and `apply_predict`" " must be `False`.",
+            str(context.exception),
         )
         with self.assertRaises(ValueError) as context:
             _ = GaussianAugmentation(augmentation=True, apply_fit=False, apply_predict=False)

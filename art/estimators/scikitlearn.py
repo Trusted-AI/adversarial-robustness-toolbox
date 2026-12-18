@@ -18,10 +18,10 @@
 """
 This module implements the abstract estimator for scikit-learn models.
 """
+
 from __future__ import annotations
 
 import logging
-
 
 from art.estimators.estimator import BaseEstimator
 

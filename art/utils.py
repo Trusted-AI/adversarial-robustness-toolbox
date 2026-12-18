@@ -19,20 +19,20 @@
 Module providing convenience functions.
 """
 
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+from __future__ import annotations
 
-from collections.abc import Callable
+import contextlib
 import logging
 import math
 import os
 import shutil
-import sys
 import tarfile
 import warnings
 import zipfile
+from collections.abc import Callable
 from functools import wraps
 from inspect import signature
-from typing import TYPE_CHECKING, Optional, Tuple, Union
+from typing import TYPE_CHECKING, TypeAlias
 
 import numpy as np
 import six
@@ -50,21 +50,25 @@ logger = logging.getLogger(__name__)
 # ------------------------------------------------------------------------------------------------- CONSTANTS AND TYPES
 
 
-DATASET_TYPE = Tuple[  # pylint: disable=invalid-name
-    Tuple[np.ndarray, np.ndarray], Tuple[np.ndarray, np.ndarray], float, float
+DATASET_TYPE = tuple[  # pylint: disable=invalid-name
+    tuple[np.ndarray, np.ndarray], tuple[np.ndarray, np.ndarray], float, float
 ]
-CLIP_VALUES_TYPE = Tuple[Union[int, float, np.ndarray], Union[int, float, np.ndarray]]  # pylint: disable=invalid-name
+CLIP_VALUES_TYPE = tuple[int | float | np.ndarray, int | float | np.ndarray]  # pylint: disable=invalid-name
 
 if TYPE_CHECKING:
     # pylint: disable=cyclic-import
     from art.defences.preprocessor.preprocessor import Preprocessor
 
-    PREPROCESSING_TYPE = Optional[  # pylint: disable=invalid-name
-        Union[
-            Tuple[Union[int, float, np.ndarray], Union[int, float, np.ndarray]], Preprocessor, Tuple[Preprocessor, ...]
-        ]
-    ]
+    PREPROCESSING_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        tuple[int | float | np.ndarray, int | float | np.ndarray] | Preprocessor | tuple[Preprocessor, ...] | None
+    )
 
+    from art.estimators.certification.deep_z import PytorchDeepZ
+    from art.estimators.certification.derandomized_smoothing.ablators import (
+        BlockAblator,
+        ColumnAblator,
+    )
+    from art.estimators.certification.interval import PyTorchIBPClassifier
     from art.estimators.classification.blackbox import BlackBoxClassifier
     from art.estimators.classification.catboost import CatBoostARTClassifier
     from art.estimators.classification.classifier import (
@@ -76,12 +80,13 @@ if TYPE_CHECKING:
     )
     from art.estimators.classification.detector_classifier import DetectorClassifier
     from art.estimators.classification.ensemble import EnsembleClassifier
-    from art.estimators.classification.GPy import GPyGaussianProcessClassifier
+    from art.estimators.classification.gpy import GPyGaussianProcessClassifier
     from art.estimators.classification.keras import KerasClassifier
-    from art.experimental.estimators.classification.jax import JaxClassifier
     from art.estimators.classification.lightgbm import LightGBMClassifier
     from art.estimators.classification.pytorch import PyTorchClassifier
-    from art.estimators.classification.query_efficient_bb import QueryEfficientGradientEstimationClassifier
+    from art.estimators.classification.query_efficient_bb import (
+        QueryEfficientGradientEstimationClassifier,
+    )
     from art.estimators.classification.scikitlearn import (
         ScikitlearnAdaBoostClassifier,
         ScikitlearnBaggingClassifier,
@@ -97,157 +102,149 @@ if TYPE_CHECKING:
     )
     from art.estimators.classification.tensorflow import TensorFlowV2Classifier
     from art.estimators.classification.xgboost import XGBoostClassifier
-    from art.estimators.certification.deep_z import PytorchDeepZ
-    from art.estimators.certification.interval import PyTorchIBPClassifier
-    from art.estimators.certification.derandomized_smoothing.ablators import BlockAblator, ColumnAblator
     from art.estimators.generation.tensorflow import TensorFlowV2Generator
-    from art.estimators.object_detection.object_detector import ObjectDetector
-    from art.estimators.object_detection.pytorch_object_detector import PyTorchObjectDetector
-    from art.estimators.object_detection.pytorch_faster_rcnn import PyTorchFasterRCNN
-    from art.estimators.object_detection.pytorch_yolo import PyTorchYolo
-    from art.estimators.object_detection.tensorflow_v2_faster_rcnn import TensorFlowV2FasterRCNN
-    from art.estimators.pytorch import PyTorchEstimator
     from art.estimators.keras import KerasEstimator
-    from art.estimators.regression.scikitlearn import ScikitlearnRegressor
-    from art.estimators.regression.pytorch import PyTorchRegressor
-    from art.estimators.regression.keras import KerasRegressor
+    from art.estimators.object_detection.object_detector import ObjectDetector
+    from art.estimators.object_detection.pytorch_faster_rcnn import PyTorchFasterRCNN
+    from art.estimators.object_detection.pytorch_object_detector import (
+        PyTorchObjectDetector,
+    )
+    from art.estimators.object_detection.pytorch_yolo import PyTorchYolo
+    from art.estimators.object_detection.tensorflow_v2_faster_rcnn import (
+        TensorFlowV2FasterRCNN,
+    )
+    from art.estimators.pytorch import PyTorchEstimator
     from art.estimators.regression.blackbox import BlackBoxRegressor
+    from art.estimators.regression.keras import KerasRegressor
+    from art.estimators.regression.pytorch import PyTorchRegressor
+    from art.estimators.regression.scikitlearn import ScikitlearnRegressor
     from art.estimators.speech_recognition.pytorch_deep_speech import PyTorchDeepSpeech
     from art.estimators.tensorflow import TensorFlowV2Estimator
+    from art.experimental.estimators.classification.jax import JaxClassifier
 
-    CLASSIFIER_LOSS_GRADIENTS_TYPE = Union[  # pylint: disable=invalid-name
-        ClassifierLossGradients,
-        EnsembleClassifier,
-        GPyGaussianProcessClassifier,
-        KerasClassifier,
-        JaxClassifier,
-        PyTorchClassifier,
-        ScikitlearnLogisticRegression,
-        ScikitlearnSVC,
-        TensorFlowV2Classifier,
-        QueryEfficientGradientEstimationClassifier,
-    ]
+    CLASSIFIER_LOSS_GRADIENTS_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ClassifierLossGradients
+        | EnsembleClassifier
+        | GPyGaussianProcessClassifier
+        | KerasClassifier
+        | JaxClassifier
+        | PyTorchClassifier
+        | ScikitlearnLogisticRegression
+        | ScikitlearnSVC
+        | TensorFlowV2Classifier
+        | QueryEfficientGradientEstimationClassifier
+    )
 
-    CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE = Union[  # pylint: disable=invalid-name
-        ClassifierClassLossGradients,
-        EnsembleClassifier,
-        GPyGaussianProcessClassifier,
-        KerasClassifier,
-        PyTorchClassifier,
-        ScikitlearnLogisticRegression,
-        ScikitlearnSVC,
-        TensorFlowV2Classifier,
-    ]
+    CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ClassifierClassLossGradients
+        | EnsembleClassifier
+        | GPyGaussianProcessClassifier
+        | KerasClassifier
+        | PyTorchClassifier
+        | ScikitlearnLogisticRegression
+        | ScikitlearnSVC
+        | TensorFlowV2Classifier
+    )
 
-    CLASSIFIER_NEURALNETWORK_TYPE = Union[  # pylint: disable=invalid-name
-        ClassifierNeuralNetwork,
-        DetectorClassifier,
-        EnsembleClassifier,
-        KerasClassifier,
-        PyTorchClassifier,
-        TensorFlowV2Classifier,
-    ]
+    CLASSIFIER_NEURALNETWORK_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ClassifierNeuralNetwork
+        | DetectorClassifier
+        | EnsembleClassifier
+        | KerasClassifier
+        | PyTorchClassifier
+        | TensorFlowV2Classifier
+    )
 
-    CLASSIFIER_DECISION_TREE_TYPE = Union[  # pylint: disable=invalid-name
-        ClassifierDecisionTree,
-        LightGBMClassifier,
-        ScikitlearnDecisionTreeClassifier,
-        ScikitlearnExtraTreesClassifier,
-        ScikitlearnGradientBoostingClassifier,
-        ScikitlearnRandomForestClassifier,
-        XGBoostClassifier,
-    ]
+    CLASSIFIER_DECISION_TREE_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ClassifierDecisionTree
+        | LightGBMClassifier
+        | ScikitlearnDecisionTreeClassifier
+        | ScikitlearnExtraTreesClassifier
+        | ScikitlearnGradientBoostingClassifier
+        | ScikitlearnRandomForestClassifier
+        | XGBoostClassifier
+    )
 
-    CLASSIFIER_TYPE = Union[  # pylint: disable=invalid-name
-        Classifier,
-        BlackBoxClassifier,
-        CatBoostARTClassifier,
-        DetectorClassifier,
-        EnsembleClassifier,
-        GPyGaussianProcessClassifier,
-        KerasClassifier,
-        JaxClassifier,
-        LightGBMClassifier,
-        PyTorchClassifier,
-        ScikitlearnClassifier,
-        ScikitlearnDecisionTreeClassifier,
-        ScikitlearnExtraTreeClassifier,
-        ScikitlearnAdaBoostClassifier,
-        ScikitlearnBaggingClassifier,
-        ScikitlearnExtraTreesClassifier,
-        ScikitlearnGradientBoostingClassifier,
-        ScikitlearnRandomForestClassifier,
-        ScikitlearnLogisticRegression,
-        ScikitlearnSVC,
-        TensorFlowV2Classifier,
-        XGBoostClassifier,
-        CLASSIFIER_NEURALNETWORK_TYPE,
-    ]
+    CLASSIFIER_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        Classifier
+        | BlackBoxClassifier
+        | CatBoostARTClassifier
+        | DetectorClassifier
+        | EnsembleClassifier
+        | GPyGaussianProcessClassifier
+        | KerasClassifier
+        | JaxClassifier
+        | LightGBMClassifier
+        | PyTorchClassifier
+        | ScikitlearnClassifier
+        | ScikitlearnDecisionTreeClassifier
+        | ScikitlearnExtraTreeClassifier
+        | ScikitlearnAdaBoostClassifier
+        | ScikitlearnBaggingClassifier
+        | ScikitlearnExtraTreesClassifier
+        | ScikitlearnGradientBoostingClassifier
+        | ScikitlearnRandomForestClassifier
+        | ScikitlearnLogisticRegression
+        | ScikitlearnSVC
+        | TensorFlowV2Classifier
+        | XGBoostClassifier
+        | CLASSIFIER_NEURALNETWORK_TYPE
+    )
 
-    GENERATOR_TYPE = Union[TensorFlowV2Generator]  # pylint: disable=invalid-name
+    GENERATOR_TYPE: TypeAlias = TensorFlowV2Generator  # pylint: disable=invalid-name
 
-    REGRESSOR_TYPE = Union[  # pylint: disable=invalid-name
-        ScikitlearnRegressor, ScikitlearnDecisionTreeRegressor, PyTorchRegressor, KerasRegressor, BlackBoxRegressor
-    ]
+    REGRESSOR_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ScikitlearnRegressor | ScikitlearnDecisionTreeRegressor | PyTorchRegressor | KerasRegressor | BlackBoxRegressor
+    )
 
-    OBJECT_DETECTOR_TYPE = Union[  # pylint: disable=invalid-name
-        ObjectDetector,
-        PyTorchObjectDetector,
-        PyTorchFasterRCNN,
-        PyTorchYolo,
-        TensorFlowV2FasterRCNN,
-    ]
+    OBJECT_DETECTOR_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        ObjectDetector | PyTorchObjectDetector | PyTorchFasterRCNN | PyTorchYolo | TensorFlowV2FasterRCNN
+    )
 
-    SPEECH_RECOGNIZER_TYPE = Union[PyTorchDeepSpeech,]  # pylint: disable=invalid-name
+    SPEECH_RECOGNIZER_TYPE: TypeAlias = PyTorchDeepSpeech  # pylint: disable=invalid-name
 
-    PYTORCH_ESTIMATOR_TYPE = Union[  # pylint: disable=invalid-name
-        PyTorchClassifier,
-        PyTorchDeepSpeech,
-        PyTorchEstimator,
-        PyTorchObjectDetector,
-        PyTorchFasterRCNN,
-        PyTorchYolo,
-        PyTorchRegressor,
-    ]
+    PYTORCH_ESTIMATOR_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        PyTorchClassifier
+        | PyTorchDeepSpeech
+        | PyTorchEstimator
+        | PyTorchObjectDetector
+        | PyTorchFasterRCNN
+        | PyTorchYolo
+        | PyTorchRegressor
+    )
 
-    PYTORCH_OBJECT_DETECTOR_TYPE = Union[PyTorchObjectDetector]  # pylint: disable=invalid-name
+    PYTORCH_OBJECT_DETECTOR_TYPE: TypeAlias = PyTorchObjectDetector  # pylint: disable=invalid-name
 
-    KERAS_ESTIMATOR_TYPE = Union[  # pylint: disable=invalid-name
-        KerasClassifier,
-        KerasEstimator,
-        KerasRegressor,
-    ]
+    KERAS_ESTIMATOR_TYPE: TypeAlias = KerasClassifier | KerasEstimator | KerasRegressor  # pylint: disable=invalid-name
 
-    TENSORFLOWV2_ESTIMATOR_TYPE = Union[  # pylint: disable=invalid-name
-        TensorFlowV2Classifier,
-        TensorFlowV2Estimator,
-        TensorFlowV2FasterRCNN,
-    ]
+    TENSORFLOWV2_ESTIMATOR_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        TensorFlowV2Classifier | TensorFlowV2Estimator | TensorFlowV2FasterRCNN
+    )
 
-    ESTIMATOR_TYPE = Union[  # pylint: disable=invalid-name
-        CLASSIFIER_TYPE,
-        REGRESSOR_TYPE,
-        OBJECT_DETECTOR_TYPE,
-        SPEECH_RECOGNIZER_TYPE,
-        PYTORCH_ESTIMATOR_TYPE,
-        KERAS_ESTIMATOR_TYPE,
-        TENSORFLOWV2_ESTIMATOR_TYPE,
-    ]
+    ESTIMATOR_TYPE: TypeAlias = (  # pylint: disable=invalid-name
+        CLASSIFIER_TYPE
+        | REGRESSOR_TYPE
+        | OBJECT_DETECTOR_TYPE
+        | SPEECH_RECOGNIZER_TYPE
+        | PYTORCH_ESTIMATOR_TYPE
+        | KERAS_ESTIMATOR_TYPE
+        | TENSORFLOWV2_ESTIMATOR_TYPE
+    )
 
-    CLONABLE = Union[  # pylint: disable=invalid-name
-        ScikitlearnClassifier,
-        PyTorchClassifier,
-        TensorFlowV2Classifier,
-        KerasEstimator,
-        PyTorchRegressor,
-        ScikitlearnRegressor,
-        XGBoostClassifier,
-    ]
+    CLONABLE: TypeAlias = (  # pylint: disable=invalid-name
+        ScikitlearnClassifier
+        | PyTorchClassifier
+        | TensorFlowV2Classifier
+        | KerasEstimator
+        | PyTorchRegressor
+        | ScikitlearnRegressor
+        | XGBoostClassifier
+    )
 
-    ABLATOR_TYPE = Union[BlockAblator, ColumnAblator]  # pylint: disable=invalid-name
+    ABLATOR_TYPE: TypeAlias = BlockAblator | ColumnAblator  # pylint: disable=invalid-name
 
-    CERTIFIER_TYPE = Union[PytorchDeepZ]  # pylint: disable=invalid-name
-    IBP_CERTIFIER_TYPE = Union[PyTorchIBPClassifier]  # pylint: disable=invalid-name
+    CERTIFIER_TYPE: TypeAlias = PytorchDeepZ  # pylint: disable=invalid-name
+    IBP_CERTIFIER_TYPE: TypeAlias = PyTorchIBPClassifier  # pylint: disable=invalid-name
 
 # --------------------------------------------------------------------------------------------------------- DEPRECATION
 
@@ -368,7 +365,7 @@ def deprecated_keyword_arg(identifier: str, end_version: str, *, reason: str = "
 # ----------------------------------------------------------------------------------------------------- MATH OPERATIONS
 
 
-def projection_l1_1(values: np.ndarray, eps: int | float | np.ndarray) -> np.ndarray:
+def projection_l1_1(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
     """
     This function computes the orthogonal projections of a batch of points on L1-balls of given radii
     The batch size is  m = values.shape[0].  The points are flattened to dimension
@@ -453,7 +450,7 @@ def projection_l1_1(values: np.ndarray, eps: int | float | np.ndarray) -> np.nda
     return proj
 
 
-def projection_l1_2(values: np.ndarray, eps: int | float | np.ndarray) -> np.ndarray:
+def projection_l1_2(values: np.ndarray, eps: float | np.ndarray) -> np.ndarray:
     """
     This function computes the orthogonal projections of a batch of points on L1-balls of given radii
     The batch size is  m = values.shape[0].  The points are flattened to dimension
@@ -508,8 +505,8 @@ def projection_l1_2(values: np.ndarray, eps: int | float | np.ndarray) -> np.nda
 
 def projection(
     values: np.ndarray,
-    eps: int | float | np.ndarray,
-    norm_p: int | float | str,
+    eps: float | np.ndarray,
+    norm_p: float | str,
     *,
     suboptimal: bool = True,
 ) -> np.ndarray:
@@ -566,8 +563,8 @@ def projection(
 def random_sphere(
     nb_points: int,
     nb_dims: int,
-    radius: int | float | np.ndarray,
-    norm: int | float | str,
+    radius: float | np.ndarray,
+    norm: float | str,
 ) -> np.ndarray:
     """
     Generate uniformly at random `m x n`-dimension points in the `norm`-norm ball with radius `radius` and centered
@@ -617,9 +614,9 @@ def random_sphere(
 def uniform_sample_from_sphere_or_ball(
     nb_points: int,
     nb_dims: int,
-    radius: int | float | np.ndarray,
+    radius: float | np.ndarray,
     sample_space: str = "ball",
-    norm: int | float | str = 2,
+    norm: float | str = 2,
 ) -> np.ndarray:
     """
     Generate a sample of  <nb_points>  distributed independently and uniformly on the sphere (with respect to the given
@@ -726,7 +723,7 @@ def tanh_to_original(
 # --------------------------------------------------------------------------------------------------- LABELS OPERATIONS
 
 
-def to_categorical(labels: Union[np.ndarray, list[float]], nb_classes: int | None = None) -> np.ndarray:
+def to_categorical(labels: np.ndarray | list[float], nb_classes: int | None = None) -> np.ndarray:
     """
     Convert an array of labels to binary class matrix.
 
@@ -734,6 +731,10 @@ def to_categorical(labels: Union[np.ndarray, list[float]], nb_classes: int | Non
     :param nb_classes: The number of classes (possible labels).
     :return: A binary matrix representation of `y` in the shape `(nb_samples, nb_classes)`.
     """
+    if hasattr(labels, "detach"):
+        labels = labels.detach().cpu().numpy()
+    elif hasattr(labels, "numpy"):
+        labels = labels.numpy()
     labels = np.array(labels, dtype=int)
     if nb_classes is None:
         nb_classes = np.max(labels) + 1
@@ -751,6 +752,10 @@ def float_to_categorical(labels: np.ndarray, nb_classes: int | None = None):
     :return: A binary matrix representation of `labels` in the shape `(nb_samples, nb_classes)`
     :rtype: `np.ndarray`
     """
+    if hasattr(labels, "detach"):
+        labels = labels.detach().cpu().numpy()
+    elif hasattr(labels, "numpy"):
+        labels = labels.numpy()
     labels = np.array(labels)
     unique = np.unique(labels)
     unique.sort()
@@ -770,6 +775,10 @@ def floats_to_one_hot(labels: np.ndarray):
     :return: A binary matrix representation of `labels` in the shape `(nb_samples, nb_classes)`
     :rtype: `np.ndarray`
     """
+    if hasattr(labels, "detach"):
+        labels = labels.detach().cpu().numpy()
+    elif hasattr(labels, "numpy"):
+        labels = labels.numpy()
     labels = np.array(labels)
     for feature in labels.T:
         unique = np.unique(feature)
@@ -790,6 +799,10 @@ def check_and_transform_label_format(
     :param return_one_hot: True if returning one-hot encoded labels, False if returning index labels.
     :return: Labels with shape `(nb_samples, nb_classes)` (one-hot) or `(nb_samples,)` (index).
     """
+    if hasattr(labels, "detach"):
+        labels = labels.detach().cpu().numpy()
+    elif hasattr(labels, "numpy"):
+        labels = labels.numpy()
     labels_return = labels
 
     if nb_classes is not None and not isinstance(nb_classes, (int, np.integer)):
@@ -854,7 +867,7 @@ def random_targets(labels: np.ndarray, nb_classes: int) -> np.ndarray:
     return to_categorical(result, nb_classes)
 
 
-def least_likely_class(x: np.ndarray, classifier: "CLASSIFIER_TYPE") -> np.ndarray:
+def least_likely_class(x: np.ndarray, classifier: CLASSIFIER_TYPE) -> np.ndarray:
     """
     Compute the least likely class predictions for sample `x`. This strategy for choosing attack targets was used in
     (Kurakin et al., 2016).
@@ -868,7 +881,7 @@ def least_likely_class(x: np.ndarray, classifier: "CLASSIFIER_TYPE") -> np.ndarr
     return to_categorical(np.argmin(classifier.predict(x), axis=1), nb_classes=classifier.nb_classes)
 
 
-def second_most_likely_class(x: np.ndarray, classifier: "CLASSIFIER_TYPE") -> np.ndarray:
+def second_most_likely_class(x: np.ndarray, classifier: CLASSIFIER_TYPE) -> np.ndarray:
     """
     Compute the second most likely class predictions for sample `x`. This strategy can be used for choosing target
     labels for an attack to improve its chances to succeed.
@@ -965,13 +978,16 @@ def remove_attacked_feature(attack_feature: int | slice, non_numerical_features:
                                     (i.e., strings)
     :return:
     """
-    if non_numerical_features is not None and isinstance(attack_feature, int):
-        if attack_feature in non_numerical_features:
-            non_numerical_features.remove(attack_feature)
+    if (
+        non_numerical_features is not None
+        and isinstance(attack_feature, int)
+        and attack_feature in non_numerical_features
+    ):
+        non_numerical_features.remove(attack_feature)
 
 
 def compute_success_array(
-    classifier: "CLASSIFIER_TYPE",
+    classifier: CLASSIFIER_TYPE,
     x_clean: np.ndarray,
     labels: np.ndarray,
     x_adv: np.ndarray,
@@ -1009,7 +1025,7 @@ def compute_success_array(
 
 
 def compute_success(
-    classifier: "CLASSIFIER_TYPE",
+    classifier: CLASSIFIER_TYPE,
     x_clean: np.ndarray,
     labels: np.ndarray,
     x_adv: np.ndarray,
@@ -1186,14 +1202,11 @@ def load_cifar10(
         :return: `(data, labels)`
         """
         with open(fpath, "rb") as file_:
-            if sys.version_info < (3,):
-                content = six.moves.cPickle.load(file_)
-            else:
-                content = six.moves.cPickle.load(file_, encoding="bytes")
-                content_decoded = {}
-                for key, value in content.items():
-                    content_decoded[key.decode("utf8")] = value
-                content = content_decoded
+            content = six.moves.cPickle.load(file_, encoding="bytes")
+            content_decoded = {}
+            for key, value in content.items():
+                content_decoded[key.decode("utf8")] = value
+            content = content_decoded
         data = content["data"]
         labels = content["labels"]
 
@@ -1455,7 +1468,7 @@ def load_nursery(
             return 2
         if value == "spec_prior":
             return 3
-        raise Exception(f"Bad label value: {value}")
+        raise ValueError(f"Bad label value: {value}")
 
     data["label"] = data["label"].apply(modify_label)
     data["children"] = data["children"].apply(lambda x: 4 if x == "more" else x)
@@ -1543,38 +1556,39 @@ def load_dataset(
 
 
 def _extract(full_path: str, path: str) -> bool:
-    archive: Union[zipfile.ZipFile, tarfile.TarFile]
-    if full_path.endswith("tar"):  # pragma: no cover
-        if tarfile.is_tarfile(full_path):
-            archive = tarfile.open(full_path, "r:")
-    elif full_path.endswith("tar.gz"):  # pragma: no cover
-        if tarfile.is_tarfile(full_path):
-            archive = tarfile.open(full_path, "r:gz")
-    elif full_path.endswith("zip"):  # pragma: no cover
-        if zipfile.is_zipfile(full_path):
-            archive = zipfile.ZipFile(full_path)  # pylint: disable=consider-using-with
+    archive: zipfile.ZipFile | tarfile.TarFile
+    with contextlib.ExitStack() as stack:
+        if full_path.endswith("tar"):  # pragma: no cover
+            if tarfile.is_tarfile(full_path):
+                archive = stack.enter_context(tarfile.open(full_path, "r:"))
+        elif full_path.endswith("tar.gz"):  # pragma: no cover
+            if tarfile.is_tarfile(full_path):
+                archive = stack.enter_context(tarfile.open(full_path, "r:gz"))
+        elif full_path.endswith("zip"):  # pragma: no cover
+            if zipfile.is_zipfile(full_path):
+                archive = stack.enter_context(zipfile.ZipFile(full_path))
+            else:
+                return False
         else:
             return False
-    else:
-        return False
 
-    try:
-        for entry in archive.getmembers():  # type: ignore
-            if os.path.isabs(entry.name) or ".." in entry.name:
-                raise ValueError(f"Illegal tar archive entry: {entry.name}")
-        archive.extractall(path)
-    except (tarfile.TarError, RuntimeError, KeyboardInterrupt):  # pragma: no cover
-        if os.path.exists(path):
-            if os.path.isfile(path):
-                os.remove(path)
-            else:
-                shutil.rmtree(path)
-        raise
-    return True
+        try:
+            for entry in archive.getmembers():  # type: ignore
+                if os.path.isabs(entry.name) or ".." in entry.name:
+                    raise ValueError(f"Illegal tar archive entry: {entry.name}")
+            archive.extractall(path)
+        except (tarfile.TarError, RuntimeError, KeyboardInterrupt):  # pragma: no cover
+            if os.path.exists(path):
+                if os.path.isfile(path):
+                    os.remove(path)
+                else:
+                    shutil.rmtree(path)
+            raise
+        return True
 
 
 def get_file(
-    filename: str, url: Union[str, list[str]], path: str | None = None, extract: bool = False, verbose: bool = False
+    filename: str, url: str | list[str], path: str | None = None, extract: bool = False, verbose: bool = False
 ) -> str:
     """
     Downloads a file from a URL if it not already in the cache. The file at indicated by `url` is downloaded to the
@@ -1618,36 +1632,44 @@ def get_file(
         try:
             for url_i in url_list:
                 try:
-                    from six.moves.urllib.error import HTTPError, URLError
-                    from six.moves.urllib.request import urlretrieve
-
-                    # The following two lines should prevent occasionally occurring
-                    # [SSL: CERTIFICATE_VERIFY_FAILED] certificate verify failed (_ssl.c:847)
                     import ssl
 
-                    ssl._create_default_https_context = ssl._create_unverified_context
+                    from six.moves.urllib.error import HTTPError, URLError
+                    from six.moves.urllib.request import urlopen
 
-                    if verbose:
-                        with tqdm() as t_bar:
-                            # pylint: disable=cell-var-from-loop
-                            last_block = [0]
+                    try:
+                        context = ssl.create_default_context()
+                    except OSError:  # pragma: no cover
+                        context = None
 
-                            def progress_bar(blocks: int = 1, block_size: int = 1, total_size: int | None = None):
-                                """
-                                :param blocks: Number of blocks transferred so far [default: 1].
-                                :param block_size: Size of each block (in tqdm units) [default: 1].
-                                :param total_size: Total size (in tqdm units). If [default: None] or -1, remains
-                                                   unchanged.
-                                """
-                                if total_size not in (None, -1):
-                                    t_bar.total = total_size
-                                displayed = t_bar.update((blocks - last_block[0]) * block_size)
-                                last_block[0] = blocks
-                                return displayed
+                    try:
+                        response = urlopen(url_i, context=context)
+                    except (ssl.SSLError, URLError):
+                        if hasattr(ssl, "_create_unverified_context"):
+                            context = ssl._create_unverified_context()
+                            response = urlopen(url_i, context=context)
+                        else:
+                            raise
 
-                            urlretrieve(url_i, full_path, reporthook=progress_bar)
-                    else:
-                        urlretrieve(url_i, full_path)
+                    total_size_str = response.headers.get("Content-Length")
+                    total_size = int(total_size_str) if total_size_str is not None else None
+                    block_size = 1024 * 8
+
+                    with open(full_path, "wb") as f_out:
+                        if verbose:
+                            with tqdm(total=total_size, unit="B", unit_scale=True, unit_divisor=1024) as t_bar:
+                                while True:
+                                    chunk = response.read(block_size)
+                                    if not chunk:
+                                        break
+                                    f_out.write(chunk)
+                                    t_bar.update(len(chunk))
+                        else:
+                            while True:
+                                chunk = response.read(block_size)
+                                if not chunk:
+                                    break
+                                f_out.write(chunk)
 
                 except HTTPError as exception:  # pragma: no cover
                     logger.error(url_i, exception)
@@ -1676,7 +1698,7 @@ def make_directory(dir_path: str) -> None:
         os.makedirs(dir_path)
 
 
-def clip_and_round(x: np.ndarray, clip_values: "CLIP_VALUES_TYPE" | None, round_samples: float) -> np.ndarray:
+def clip_and_round(x: np.ndarray, clip_values: CLIP_VALUES_TYPE | None, round_samples: float) -> np.ndarray:
     """
     Rounds the input to the correct level of granularity.
     Useful to ensure data passed to classifier can be represented
@@ -1701,7 +1723,7 @@ def preprocess(
     x: np.ndarray,
     y: np.ndarray,
     nb_classes: int = 10,
-    clip_values: "CLIP_VALUES_TYPE" | None = None,
+    clip_values: CLIP_VALUES_TYPE | None = None,
 ) -> tuple[np.ndarray, np.ndarray]:
     """
     Scales `x` to [0, 1] and converts `y` to class categorical confidences.
@@ -1724,7 +1746,7 @@ def preprocess(
     return normalized_x, categorical_y
 
 
-def segment_by_class(data: Union[np.ndarray, list[int]], classes: np.ndarray, num_classes: int) -> list[np.ndarray]:
+def segment_by_class(data: np.ndarray | list[int], classes: np.ndarray, num_classes: int) -> list[np.ndarray]:
     """
     Returns segmented data according to specified features.
 
@@ -1746,11 +1768,11 @@ def segment_by_class(data: Union[np.ndarray, list[int]], classes: np.ndarray, nu
 
 
 def performance_diff(
-    model1: "CLASSIFIER_TYPE",
-    model2: "CLASSIFIER_TYPE",
+    model1: CLASSIFIER_TYPE,
+    model2: CLASSIFIER_TYPE,
     test_data: np.ndarray,
     test_labels: np.ndarray,
-    perf_function: Union[str, Callable] = "accuracy",
+    perf_function: str | Callable = "accuracy",
     **kwargs,
 ) -> float:
     """
@@ -1847,7 +1869,7 @@ def pad_sequence_input(x: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
 # -------------------------------------------------------------------------------------------------------- CUDA SUPPORT
 
 
-def to_cuda(x: "torch.Tensor") -> "torch.Tensor":
+def to_cuda(x: torch.Tensor) -> torch.Tensor:
     """
     Move the tensor from the CPU to the GPU if a GPU is available.
 
@@ -1862,7 +1884,7 @@ def to_cuda(x: "torch.Tensor") -> "torch.Tensor":
     return x
 
 
-def from_cuda(x: "torch.Tensor") -> "torch.Tensor":
+def from_cuda(x: torch.Tensor) -> torch.Tensor:
     """
     Move the tensor from the GPU to the CPU if a GPU is available.
 

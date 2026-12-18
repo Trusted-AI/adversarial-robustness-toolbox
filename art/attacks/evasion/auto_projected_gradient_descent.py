@@ -20,21 +20,28 @@ This module implements the `Auto Projected Gradient Descent` attack.
 
 | Paper link: https://arxiv.org/abs/2003.01690
 """
+
 from __future__ import annotations
 
 import abc
 import logging
 import math
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import trange
 
-from art.config import ART_NUMPY_DTYPE
 from art.attacks.attack import EvasionAttack
-from art.estimators.estimator import BaseEstimator, LossGradientsMixin
+from art.config import ART_NUMPY_DTYPE
 from art.estimators.classification.classifier import ClassifierMixin
-from art.utils import check_and_transform_label_format, projection, random_sphere, is_probability, get_labels_np_array
+from art.estimators.estimator import BaseEstimator, LossGradientsMixin
+from art.utils import (
+    check_and_transform_label_format,
+    get_labels_np_array,
+    is_probability,
+    projection,
+    random_sphere,
+)
 
 if TYPE_CHECKING:
     from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
@@ -61,12 +68,12 @@ class AutoProjectedGradientDescent(EvasionAttack):
         "verbose",
     ]
     _estimator_requirements = (BaseEstimator, LossGradientsMixin, ClassifierMixin)
-    _predefined_losses = [None, "cross_entropy", "difference_logits_ratio"]
+    _predefined_losses: ClassVar[list[str | None]] = [None, "cross_entropy", "difference_logits_ratio"]
 
     def __init__(
         self,
-        estimator: "CLASSIFIER_LOSS_GRADIENTS_TYPE",
-        norm: int | float | str = np.inf,
+        estimator: CLASSIFIER_LOSS_GRADIENTS_TYPE,
+        norm: float | str = np.inf,
         eps: float = 0.3,
         eps_step: float = 0.1,
         max_iter: int = 100,
@@ -92,7 +99,10 @@ class AutoProjectedGradientDescent(EvasionAttack):
             "cross_entropy", or "difference_logits_ratio"
         :param verbose: Show progress bars.
         """
-        from art.estimators.classification import TensorFlowV2Classifier, PyTorchClassifier
+        from art.estimators.classification import (
+            PyTorchClassifier,
+            TensorFlowV2Classifier,
+        )
 
         if loss_type not in self._predefined_losses:
             raise ValueError(
@@ -121,6 +131,8 @@ class AutoProjectedGradientDescent(EvasionAttack):
                     def __call__(self, y_true: tf.Tensor, y_pred: tf.Tensor, *args, **kwargs) -> tf.Tensor:
                         raise NotImplementedError()
 
+                _loss_object_tf: TensorFlowV2Loss | None = None
+
                 if loss_type == "cross_entropy":
                     # modification for image-wise stepsize update
                     class CrossEntropyLossV2(TensorFlowV2Loss):
@@ -143,7 +155,7 @@ class AutoProjectedGradientDescent(EvasionAttack):
                             raise NotImplementedError()
 
                     if is_probability(estimator.predict(x=np.ones(shape=(1, *estimator.input_shape)))):
-                        _loss_object_tf: TensorFlowV2Loss = CrossEntropyLossV2(from_logits=False)
+                        _loss_object_tf = CrossEntropyLossV2(from_logits=False)
                     else:
                         _loss_object_tf = CrossEntropyLossV2(from_logits=True)
                 elif loss_type == "difference_logits_ratio":
@@ -196,6 +208,9 @@ class AutoProjectedGradientDescent(EvasionAttack):
                             raise NotImplementedError()
 
                     _loss_object_tf = DifferenceLogitsRatioTensorFlowV2()
+
+                if _loss_object_tf is None:
+                    raise ValueError(f"The loss type {loss_type} is not supported for the provided estimator.")
 
                 estimator_apgd = TensorFlowV2Classifier(
                     model=estimator.model,
@@ -605,7 +620,7 @@ class AutoProjectedGradientDescent(EvasionAttack):
             raise ValueError("The argument max_iter has to be of type int and larger than zero.")
 
         if not isinstance(self.targeted, bool):
-            raise ValueError("The argument targeted has to be of bool.")
+            raise TypeError("The argument targeted has to be of bool.")
 
         if not isinstance(self.nb_random_init, int) or self.nb_random_init <= 0:
             raise ValueError("The argument nb_random_init has to be of type int and larger than zero.")
@@ -613,8 +628,8 @@ class AutoProjectedGradientDescent(EvasionAttack):
         if not isinstance(self.batch_size, int) or self.batch_size <= 0:
             raise ValueError("The argument batch_size has to be of type int and larger than zero.")
 
-        # if self.loss_type not in self._predefined_losses:
-        #     raise ValueError("The argument loss_type has to be either {}.".format(self._predefined_losses))
+        if self.loss_type not in self._predefined_losses:
+            raise ValueError(f"The argument loss_type has to be either {self._predefined_losses}.")
 
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")

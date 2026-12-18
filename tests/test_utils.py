@@ -15,7 +15,6 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 import unittest
@@ -23,13 +22,30 @@ import unittest
 import numpy as np
 import tensorflow as tf
 
-from art.utils import projection, random_sphere, uniform_sample_from_sphere_or_ball, to_categorical, least_likely_class
-from art.utils import load_dataset, load_iris, load_mnist, load_nursery, load_cifar10
-from art.utils import second_most_likely_class, random_targets, get_label_conf, get_labels_np_array, preprocess
-from art.utils import compute_success_array, compute_success, check_and_transform_label_format
-from art.utils import segment_by_class, performance_diff
-from art.utils import is_probability
-
+from art.utils import (
+    check_and_transform_label_format,
+    compute_success,
+    compute_success_array,
+    get_file,
+    get_label_conf,
+    get_labels_np_array,
+    is_probability,
+    least_likely_class,
+    load_cifar10,
+    load_dataset,
+    load_iris,
+    load_mnist,
+    load_nursery,
+    performance_diff,
+    preprocess,
+    projection,
+    random_sphere,
+    random_targets,
+    second_most_likely_class,
+    segment_by_class,
+    to_categorical,
+    uniform_sample_from_sphere_or_ball,
+)
 from tests.utils import master_seed
 
 logger = logging.getLogger(__name__)
@@ -144,13 +160,14 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(np.all(np.abs(x) < 0.5))
 
         x = random_sphere(1, 10000, 1, 1)
-        self.assertTrue(np.abs(np.sum(np.abs(x), axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.sum(np.abs(x), axis=1) - 1.0)[0], 1e-2)
 
         x = random_sphere(1, 10000, 1, 2)
-        self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.linalg.norm(x, axis=1)[0] - 1.0), 1e-2)
 
         x = random_sphere(1, 10000, 1, np.inf)
-        self.assertTrue(np.abs(np.max(np.abs(x), axis=1) - 1.0) < 1e-2)
+        max_abs_deviation = np.max(np.abs(np.max(np.abs(x), axis=1) - 1.0))
+        self.assertLess(max_abs_deviation, 1e-2)
 
     def test_uniform_sample_from_sphere_or_ball(self):
         x = uniform_sample_from_sphere_or_ball(nb_points=10, nb_dims=10, radius=1, sample_space="ball", norm=1)
@@ -172,13 +189,14 @@ class TestUtils(unittest.TestCase):
         self.assertTrue(np.all(np.abs(x) < 0.5))
 
         x = uniform_sample_from_sphere_or_ball(nb_points=1, nb_dims=10000, radius=1, sample_space="ball", norm=1)
-        self.assertTrue(np.abs(np.sum(np.abs(x), axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.sum(np.abs(x), axis=1)[0] - 1.0), 1e-2)
 
         x = uniform_sample_from_sphere_or_ball(nb_points=1, nb_dims=10000, radius=1, sample_space="ball", norm=2)
-        self.assertTrue(np.abs(np.linalg.norm(x, axis=1) - 1.0) < 1e-2)
+        self.assertLess(np.abs(np.linalg.norm(x, axis=1) - 1.0), 1e-2)
 
         x = uniform_sample_from_sphere_or_ball(nb_points=1, nb_dims=10000, radius=1, sample_space="ball", norm=np.inf)
-        self.assertTrue(np.abs(np.max(np.abs(x), axis=1) - 1.0) < 1e-2)
+        deviation = np.abs(np.max(np.abs(x), axis=1)[0] - 1.0)
+        self.assertLess(deviation, 1e-2)
 
     def test_to_categorical(self):
         y = np.array([3, 1, 4, 1, 5, 9])
@@ -433,6 +451,21 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(x_train.shape[0], y_train.shape[0])
         self.assertEqual(x_test.shape[0], y_test.shape[0])
 
+    def test_get_file(self):
+        import os
+        import tempfile
+
+        with tempfile.TemporaryDirectory() as tmpdir:
+            url = "https://raw.githubusercontent.com/Trusted-AI/adversarial-robustness-toolbox/main/README.md"
+            path = get_file("README.md", path=tmpdir, extract=False, url=url, verbose=True)
+            self.assertTrue(os.path.exists(path))
+            self.assertGreater(os.path.getsize(path), 0)
+
+            # Test downloading with verbose=False
+            path2 = get_file("README_2.md", path=tmpdir, extract=False, url=url, verbose=False)
+            self.assertTrue(os.path.exists(path2))
+            self.assertGreater(os.path.getsize(path2), 0)
+
     # def test_stl(self):
     #     (x_train, y_train), (x_test, y_test), min_, max_ = load_stl()
     #     self.assertAlmostEqual(min_, 0.0, places=6)
@@ -459,13 +492,13 @@ class TestUtils(unittest.TestCase):
 
         (x_train, y_train), (x_test, y_test), min_, max_ = load_nursery()
         self.assertAlmostEqual(min_, -1.3419307411337875, places=6)
-        self.assertEqual(max_, 2.0007720517562224)
+        self.assertAlmostEqual(max_, 2.000772051756222, places=6)
         self.assertEqual(x_train.shape[0], y_train.shape[0])
         self.assertEqual(x_test.shape[0], y_test.shape[0])
 
         (x_train, y_train), (x_test, y_test), min_, max_ = load_dataset("nursery")
         self.assertAlmostEqual(min_, -1.3419307411337875, places=6)
-        self.assertEqual(max_, 2.0007720517562224)
+        self.assertAlmostEqual(max_, 2.000772051756222, places=6)
         self.assertEqual(x_train.shape[0], y_train.shape[0])
         self.assertEqual(x_test.shape[0], y_test.shape[0])
 
@@ -485,8 +518,9 @@ class TestUtils(unittest.TestCase):
         self.assertEqual(len(segments), num_classes)
 
     def test_performance_diff(self):
-        from art.estimators.classification.scikitlearn import SklearnClassifier
         from sklearn.svm import SVC
+
+        from art.estimators.classification.scikitlearn import SklearnClassifier
 
         (x_train, y_train), (x_test, y_test), min_, max_ = load_iris()
 

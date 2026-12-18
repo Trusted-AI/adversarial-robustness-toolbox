@@ -20,14 +20,17 @@ This module implements the evaluation of Security Curves.
 
 Examples of Security Curves can be found in Figure 6 of Madry et al., 2017 (https://arxiv.org/abs/1706.06083).
 """
+
 from __future__ import annotations
 
 from typing import TYPE_CHECKING
 
 import numpy as np
 
+from art.attacks.evasion.projected_gradient_descent.projected_gradient_descent import (
+    ProjectedGradientDescent,
+)
 from art.evaluations.evaluation import Evaluation
-from art.attacks.evasion.projected_gradient_descent.projected_gradient_descent import ProjectedGradientDescent
 
 if TYPE_CHECKING:
     from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
@@ -54,10 +57,10 @@ class SecurityCurve(Evaluation):
 
     def evaluate(  # type: ignore
         self,
-        classifier: "CLASSIFIER_LOSS_GRADIENTS_TYPE",
+        classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE,
         x: np.ndarray,
         y: np.ndarray,
-        **kwargs: str | bool | int | float,
+        **kwargs: str | bool | float,
     ) -> tuple[list[float], list[float], float]:
         """
         Evaluate the Security Curve of a classifier using Projected Gradient Descent.
@@ -79,9 +82,9 @@ class SecurityCurve(Evaluation):
         # Check type of eps
         if isinstance(self.eps, int):
             if classifier.clip_values is not None:
-                eps_increment = (classifier.clip_values[1] - classifier.clip_values[0]) / self.eps
+                eps_increment = float(classifier.clip_values[1] - classifier.clip_values[0]) / self.eps
             else:
-                eps_increment = (np.max(x) - np.min(x)) / self.eps
+                eps_increment = float(np.max(x) - np.min(x)) / self.eps
 
             for i in range(1, self.eps + 1):
                 self.eps_list.append(float(i * eps_increment))
@@ -117,10 +120,10 @@ class SecurityCurve(Evaluation):
 
     def _check_gradient(
         self,
-        classifier: "CLASSIFIER_LOSS_GRADIENTS_TYPE",
+        classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE,
         x: np.ndarray,
         y: np.ndarray,
-        **kwargs: str | bool | int | float,
+        **kwargs: str | bool | float,
     ) -> None:
         """
         Check if potential gradient obfuscation can be detected. Projected Gradient Descent with 100 iterations is run
@@ -178,7 +181,7 @@ class SecurityCurve(Evaluation):
             plt.title("Potential gradient obfuscation detected.")
         else:
             plt.title("No gradient obfuscation detected")
-        plt.ylim([0, 1.05])
+        plt.ylim(0, 1.05)
         plt.show()
 
     @staticmethod
