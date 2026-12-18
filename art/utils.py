@@ -39,7 +39,7 @@ import six
 from scipy.special import gammainc
 from tqdm.auto import tqdm
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 
 if TYPE_CHECKING:
     import torch

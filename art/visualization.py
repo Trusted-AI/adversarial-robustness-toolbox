@@ -27,7 +27,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 
 if TYPE_CHECKING:
     import matplotlib

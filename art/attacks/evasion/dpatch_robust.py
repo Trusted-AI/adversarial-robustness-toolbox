@@ -35,7 +35,7 @@ from typing import TYPE_CHECKING
 import numpy as np
 from tqdm.auto import trange
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 from art.attacks.attack import EvasionAttack
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin

@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
 from art.estimators.tensorflow import TensorFlowV2Estimator
 from art.utils import get_file

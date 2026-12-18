@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 from art.estimators.pytorch import PyTorchEstimator
 from art.estimators.speech_recognition.speech_recognizer import (
     PytorchSpeechRecognizerMixin,

@@ -28,7 +28,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 from art.estimators.classification.classifier import ClassifierDecisionTree
 
 if TYPE_CHECKING:

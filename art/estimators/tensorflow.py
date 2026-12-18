@@ -26,7 +26,7 @@ from typing import Any
 
 import numpy as np
 
-import art.config as config
+import art.config as config  # noqa: PLR0402
 from art.estimators.estimator import (
     BaseEstimator,
     LossGradientsMixin,
