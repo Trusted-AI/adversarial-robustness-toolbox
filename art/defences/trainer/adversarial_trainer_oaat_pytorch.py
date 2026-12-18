@@ -34,7 +34,7 @@ import numpy as np
 import six
 from tqdm.auto import trange
 
-from art import config
+import art.config as config
 from art.attacks.attack import EvasionAttack
 from art.config import ART_NUMPY_DTYPE
 from art.data_generators import DataGenerator

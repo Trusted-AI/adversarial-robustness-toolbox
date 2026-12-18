@@ -26,7 +26,7 @@ from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
-from art import config
+import art.config as config
 
 if TYPE_CHECKING:
     import tensorflow as tf
