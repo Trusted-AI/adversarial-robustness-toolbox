@@ -31,7 +31,7 @@ import numpy as np
 import six
 from tqdm.auto import tqdm
 
-from art import config
+import art.config as config
 from art.estimators.classification.classifier import (
     ClassGradientsMixin,
     ClassifierMixin,
