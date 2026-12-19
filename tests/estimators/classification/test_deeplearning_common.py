@@ -432,12 +432,6 @@ def test_class_gradient(
         labels = np.array(labels_list, dtype=object)
 
         # TODO we should consider checking channel independent columns to make this test truly framework independent
-        def get_gradient1_column(gradients):
-            if mnist_shape[0] == 1:
-                return gradients[0, 5, 0, 14, :]  # expected_gradients_1_all_labels
-            else:
-                return gradients[0, 5, 14, :, 0]
-
         def get_gradient2_column(gradients):
             if mnist_shape[0] == 1:
                 return gradients[0, 5, 0, :, 14]  # expected_gradients_2_all_labels
