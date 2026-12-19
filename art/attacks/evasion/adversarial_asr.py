@@ -73,21 +73,26 @@ class CarliniWagnerASR(ImperceptibleASR):
         :param num_iter_decrease_eps: Iterations after which to decrease epsilon if attack succeeds (Paper default: 10).
         :param batch_size: Batch size.
         """
-        super().__init__(
-            estimator=estimator,
-            eps=eps,
-            max_iter_1=max_iter,
-            max_iter_2=0,
-            learning_rate_1=learning_rate,
-            learning_rate_2=0.1,
-            loss_theta_min=0.0,
-            decrease_factor_eps=decrease_factor_eps,
-            num_iter_decrease_eps=num_iter_decrease_eps,
-            alpha=0.1,
-            increase_factor_alpha=1.0,
-            num_iter_increase_alpha=1,
-            decrease_factor_alpha=1.0,
-            num_iter_decrease_alpha=1,
-            batch_size=batch_size,
-        )
+        # Intentionally skip `ImperceptibleASR.__init__` (it requires a masker and sets up stage 2 machinery that is not
+        # needed here) and initialize the next class in the MRO, i.e. `EvasionAttack`, such that inherited methods work.
+        super(ImperceptibleASR, self).__init__(estimator=estimator)  # pylint: disable=bad-super-call
+        self.masker = None  # type: ignore
+        self.eps = eps
+        self.learning_rate_1 = learning_rate
+        self.max_iter_1 = max_iter
+        self.max_iter_2 = 0
+        self._targeted = True
+        self.decrease_factor_eps = decrease_factor_eps
+        self.num_iter_decrease_eps = num_iter_decrease_eps
+        self.batch_size = batch_size
+
+        # set remaining stage 2 params to some random values
+        self.alpha = 0.1
+        self.learning_rate_2 = 0.1
+        self.loss_theta_min = 0.0
+        self.increase_factor_alpha: float = 1.0
+        self.num_iter_increase_alpha: int = 1
+        self.decrease_factor_alpha: float = 1.0
+        self.num_iter_decrease_alpha: int = 1
+
         self._check_params()
