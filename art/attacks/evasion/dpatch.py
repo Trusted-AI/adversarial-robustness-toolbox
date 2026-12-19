@@ -37,7 +37,7 @@ from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
 
 if TYPE_CHECKING:
-    from art.utils import OBJECT_DETECTOR_TYPE
+    from art.estimator_utils import OBJECT_DETECTOR_TYPE
 
 logger = logging.getLogger(__name__)
 

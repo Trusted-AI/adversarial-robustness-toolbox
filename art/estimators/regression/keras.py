@@ -497,7 +497,7 @@ class KerasRegressor(RegressorMixin, KerasEstimator):
             import tensorflow.keras.backend as k
         else:
             import keras.backend as k
-        from art.config import ART_NUMPY_DTYPE
+        ART_NUMPY_DTYPE = config.ART_NUMPY_DTYPE
 
         if isinstance(layer, six.string_types):
             if layer not in self._layer_names:  # pragma: no cover

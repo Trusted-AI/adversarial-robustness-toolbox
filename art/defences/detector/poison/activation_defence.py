@@ -43,7 +43,7 @@ from art.utils import segment_by_class
 from art.visualization import create_sprite, plot_3d, save_image
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 

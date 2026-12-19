@@ -30,7 +30,7 @@ from art.estimators.tensorflow import TensorFlowV2Estimator
 if TYPE_CHECKING:
     import tensorflow as tf
 
-    from art.utils import CLASSIFIER_TYPE, GENERATOR_TYPE
+    from art.estimator_utils import CLASSIFIER_TYPE, GENERATOR_TYPE
 
 
 class TensorFlowV2GAN(TensorFlowV2Estimator):

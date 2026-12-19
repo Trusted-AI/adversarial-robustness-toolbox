@@ -36,10 +36,11 @@ from art.attacks.evasion.projected_gradient_descent.projected_gradient_descent_n
     ProjectedGradientDescentCommon,
 )
 from art.config import ART_NUMPY_DTYPE
+from art.estimator_utils import compute_success, compute_success_array
 from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.summary_writer import SummaryWriter
-from art.utils import compute_success, compute_success_array, random_sphere
+from art.utils import random_sphere
 
 if TYPE_CHECKING:
 

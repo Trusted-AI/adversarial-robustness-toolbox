@@ -42,7 +42,8 @@ if TYPE_CHECKING:
 
     from art.defences.postprocessor import Postprocessor
     from art.defences.preprocessor import Preprocessor
-    from art.utils import ABLATOR_TYPE, CLIP_VALUES_TYPE, PREPROCESSING_TYPE
+    from art.estimator_utils import ABLATOR_TYPE
+    from art.utils import CLIP_VALUES_TYPE, PREPROCESSING_TYPE
 
 logger = logging.getLogger(__name__)
 
