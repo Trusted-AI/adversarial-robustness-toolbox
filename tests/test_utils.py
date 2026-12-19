@@ -22,26 +22,28 @@ import unittest
 import numpy as np
 import tensorflow as tf
 
-from art.utils import (
-    check_and_transform_label_format,
+from art.estimator_utils import (
     compute_success,
     compute_success_array,
+    least_likely_class,
+    performance_diff,
+    second_most_likely_class,
+)
+from art.utils import (
+    check_and_transform_label_format,
     get_file,
     get_label_conf,
     get_labels_np_array,
     is_probability,
-    least_likely_class,
     load_cifar10,
     load_dataset,
     load_iris,
     load_mnist,
     load_nursery,
-    performance_diff,
     preprocess,
     projection,
     random_sphere,
     random_targets,
-    second_most_likely_class,
     segment_by_class,
     to_categorical,
     uniform_sample_from_sphere_or_ball,

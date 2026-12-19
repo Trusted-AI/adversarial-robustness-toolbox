@@ -27,8 +27,8 @@ import numpy as np
 from tqdm.auto import tqdm
 
 from art.attacks.attack import PoisoningAttackWhiteBox
+from art.estimator_utils import compute_success
 from art.estimators.classification.scikitlearn import ScikitlearnSVC
-from art.utils import compute_success
 
 logger = logging.getLogger(__name__)
 

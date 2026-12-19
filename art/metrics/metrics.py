@@ -40,7 +40,7 @@ from art.config import ART_NUMPY_DTYPE
 from art.utils import random_sphere
 
 if TYPE_CHECKING:
-    from art.utils import (
+    from art.estimator_utils import (
         CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE,
         CLASSIFIER_LOSS_GRADIENTS_TYPE,
         CLASSIFIER_TYPE,

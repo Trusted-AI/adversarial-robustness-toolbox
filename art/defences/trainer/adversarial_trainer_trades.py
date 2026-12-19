@@ -37,7 +37,7 @@ from art.data_generators import DataGenerator
 from art.defences.trainer.trainer import Trainer
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
 
 
 class AdversarialTrainerTRADES(Trainer, abc.ABC):
