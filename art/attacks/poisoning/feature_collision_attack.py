@@ -22,11 +22,12 @@ This module implements clean-label attacks on Neural Networks.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from functools import reduce
-from torch._tensor import Tensor
-from typing import TYPE_CHECKING, Any, Callable
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
+from torch._tensor import Tensor
 from tqdm.auto import trange
 
 from art.attacks.attack import PoisoningAttackWhiteBox
