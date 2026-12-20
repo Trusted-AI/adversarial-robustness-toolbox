@@ -27,7 +27,6 @@ from functools import reduce
 from typing import TYPE_CHECKING, Any
 
 import numpy as np
-from torch._tensor import Tensor
 from tqdm.auto import trange
 
 from art.attacks.attack import PoisoningAttackWhiteBox
@@ -36,6 +35,8 @@ from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.classification.pytorch import PyTorchClassifier
 
 if TYPE_CHECKING:
+    import torch
+
     from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
@@ -274,7 +275,7 @@ def get_class_name(obj: object) -> str:
     return module + "." + obj.__class__.__name__
 
 
-def tensor_norm(tensor, norm_type: float | str = 2) -> Callable[..., Any | Tensor]:  # pylint: disable=unused-argument
+def tensor_norm(tensor, norm_type: float | str = 2) -> Callable[..., Any | torch.Tensor]:  # pylint: disable=unused-argument
     """
     Compute the norm of a tensor.
 
