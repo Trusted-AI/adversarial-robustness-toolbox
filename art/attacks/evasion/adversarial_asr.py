@@ -73,10 +73,9 @@ class CarliniWagnerASR(ImperceptibleASR):
         :param num_iter_decrease_eps: Iterations after which to decrease epsilon if attack succeeds (Paper default: 10).
         :param batch_size: Batch size.
         """
-        # pylint: disable=super-init-not-called
-
-        # re-implement init such that inherited methods work
-        EvasionAttack.__init__(self, estimator=estimator)  # pylint: disable=non-parent-init-called
+        # Intentionally skip `ImperceptibleASR.__init__` (it requires a masker and sets up stage 2 machinery that is not
+        # needed here) and initialize the next class in the MRO, i.e. `EvasionAttack`, such that inherited methods work.
+        super(ImperceptibleASR, self).__init__(estimator=estimator)  # pylint: disable=bad-super-call
         self.masker = None  # type: ignore
         self.eps = eps
         self.learning_rate_1 = learning_rate
