@@ -275,7 +275,9 @@ def get_class_name(obj: object) -> str:
     return module + "." + obj.__class__.__name__
 
 
-def tensor_norm(tensor, norm_type: float | str = 2) -> Callable[..., Any | torch.Tensor]:  # pylint: disable=unused-argument
+def tensor_norm(
+    tensor, norm_type: float | str = 2
+) -> Callable[..., Any | torch.Tensor]:  # pylint: disable=unused-argument
     """
     Compute the norm of a tensor.
 
