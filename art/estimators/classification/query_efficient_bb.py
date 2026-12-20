@@ -35,7 +35,7 @@ from art.estimators.estimator import BaseEstimator
 from art.utils import clip_and_round
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
 
 logger = logging.getLogger(__name__)
 

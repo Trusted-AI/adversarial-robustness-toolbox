@@ -29,7 +29,7 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.estimators.regression.regressor import RegressorMixin
 from art.estimators.scikitlearn import ScikitlearnEstimator
 

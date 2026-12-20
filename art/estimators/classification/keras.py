@@ -31,7 +31,7 @@ from typing import (
 
 import numpy as np
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.estimators.classification.classifier import (
     ClassGradientsMixin,
     ClassifierMixin,

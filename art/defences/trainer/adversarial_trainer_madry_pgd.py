@@ -39,7 +39,7 @@ from art.defences.trainer.adversarial_trainer import AdversarialTrainer
 from art.defences.trainer.trainer import Trainer
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
 
 
 logger = logging.getLogger(__name__)

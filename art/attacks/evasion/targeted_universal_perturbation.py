@@ -36,7 +36,7 @@ from art.estimators.estimator import BaseEstimator
 from art.utils import projection
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_TYPE
+    from art.estimator_utils import CLASSIFIER_TYPE
 
 logger = logging.getLogger(__name__)
 

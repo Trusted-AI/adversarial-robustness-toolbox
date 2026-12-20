@@ -27,7 +27,6 @@ This module implements DP-InstaHide training method.
 from __future__ import annotations
 
 import logging
-import sys
 import time
 from typing import TYPE_CHECKING, Literal
 
@@ -39,7 +38,8 @@ from art.defences.trainer.trainer import Trainer
 if TYPE_CHECKING:
     from art.data_generators import DataGenerator
     from art.defences.preprocessor import Preprocessor
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE, CLIP_VALUES_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.utils import CLIP_VALUES_TYPE
 
 logger = logging.getLogger(__name__)
 

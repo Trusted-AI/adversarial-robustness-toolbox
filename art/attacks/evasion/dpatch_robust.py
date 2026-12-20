@@ -35,14 +35,14 @@ from typing import TYPE_CHECKING
 import numpy as np
 from tqdm.auto import trange
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.attacks.attack import EvasionAttack
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
 from art.summary_writer import SummaryWriter
 
 if TYPE_CHECKING:
-    from art.utils import OBJECT_DETECTOR_TYPE
+    from art.estimator_utils import OBJECT_DETECTOR_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -122,6 +122,15 @@ class RobustDPatch(EvasionAttack):
         self.learning_rate = learning_rate
         self.max_iter = max_iter
         self.batch_size = batch_size
+        self.verbose = verbose
+        self.patch_location = patch_location
+        self.crop_range = crop_range
+        self.brightness_range = brightness_range
+        self.rotation_weights = rotation_weights
+        self.sample_size = sample_size
+        self._targeted = targeted
+        self._check_params()
+
         if self.estimator.clip_values is None:
             self._patch = np.zeros(shape=patch_shape, dtype=config.ART_NUMPY_DTYPE)
         else:
@@ -131,14 +140,6 @@ class RobustDPatch(EvasionAttack):
                 * (self.estimator.clip_values[1] - self.estimator.clip_values[0])
                 + self.estimator.clip_values[0]
             ).astype(config.ART_NUMPY_DTYPE)
-        self.verbose = verbose
-        self.patch_location = patch_location
-        self.crop_range = crop_range
-        self.brightness_range = brightness_range
-        self.rotation_weights = rotation_weights
-        self.sample_size = sample_size
-        self._targeted = targeted
-        self._check_params()
 
     def generate(  # type: ignore
         self, x: np.ndarray, y: list[dict[str, np.ndarray]] | None = None, **kwargs

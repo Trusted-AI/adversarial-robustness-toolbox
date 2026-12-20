@@ -32,10 +32,11 @@ from sklearn.model_selection import train_test_split
 
 from art.defences.detector.poison.ground_truth_evaluator import GroundTruthEvaluator
 from art.defences.detector.poison.poison_filtering_defence import PoisonFilteringDefence
-from art.utils import performance_diff, segment_by_class
+from art.estimator_utils import performance_diff
+from art.utils import segment_by_class
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_TYPE
+    from art.estimator_utils import CLASSIFIER_TYPE
 
 logger = logging.getLogger(__name__)
 

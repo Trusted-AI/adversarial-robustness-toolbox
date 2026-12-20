@@ -127,9 +127,6 @@ COCO_INSTANCE_CATEGORY_NAMES = [
 
 def extract_predictions(predictions_):
 
-    # for key, item in predictions[0].items():
-    #     print(key, item)
-
     # Get the predicted class
     predictions_class = [COCO_INSTANCE_CATEGORY_NAMES[i] for i in list(predictions_["labels"])]
     print("\npredicted classes:", predictions_class)

@@ -19,7 +19,6 @@ import logging
 
 import numpy as np
 import pytest
-from tqdm.std import TqdmTypeError
 
 from art.attacks.evasion import RobustDPatch
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
@@ -251,10 +250,10 @@ def test_check_params(art_warning, fix_get_rcnn):
     try:
         frcnn = fix_get_rcnn
 
-        # with pytest.raises(TypeError):
-        #     _ = RobustDPatch(frcnn, patch_shape=(1.0, 2.0, 3.0))
-        # with pytest.raises(ValueError):
-        #     _ = RobustDPatch(frcnn, patch_shape=(1, 2, 3, 4))
+        with pytest.raises(ValueError):
+            _ = RobustDPatch(frcnn, patch_shape=(1.0, 2.0, 3.0))
+        with pytest.raises(ValueError):
+            _ = RobustDPatch(frcnn, patch_shape=(1, 2, 3, 4))
 
         with pytest.raises(TypeError):
             _ = RobustDPatch(frcnn, learning_rate=1)
