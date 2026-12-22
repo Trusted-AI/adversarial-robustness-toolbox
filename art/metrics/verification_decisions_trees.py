@@ -180,6 +180,9 @@ class RobustnessVerificationTreeModelsCliqueMethod:
         self._classifier = classifier
         self.verbose = verbose
         self._trees = self._classifier.get_trees()
+        # Boosted binary classifiers have a single score, its sign is the predicted class. All other classifiers,
+        # including binary random forests, have trees with a score for each class.
+        self._is_single_score = self._classifier.nb_classes <= 2 and len({t.class_id for t in self._trees}) <= 1
 
     def verify(
         self,
@@ -238,7 +241,7 @@ class RobustnessVerificationTreeModelsCliqueMethod:
 
                 is_robust = True
 
-                if self._classifier.nb_classes <= 2:
+                if self._is_single_score:
                     best_score = self._get_best_score(i_sample, eps, norm, target_label=None)
                     is_robust = (self.y[i_sample] < 0.5 and best_score < 0) or (
                         self.y[i_sample] > 0.5 and best_score > 0.0
@@ -317,7 +320,7 @@ class RobustnessVerificationTreeModelsCliqueMethod:
             # Start searching for cliques
             for accessible_leaf in accessible_leaves[start_tree]:
                 if (
-                    self._classifier.nb_classes > 2
+                    not self._is_single_score
                     and target_label is not None
                     and target_label == accessible_leaf.class_label
                 ):
@@ -337,9 +340,11 @@ class RobustnessVerificationTreeModelsCliqueMethod:
                     # Loop over leaf nodes in tree
                     for accessible_leaf in accessible_leaves[i_tree]:
                         leaf_box = accessible_leaf.box.get_intersection(clique["box"])  # type: ignore
-                        if leaf_box.intervals:
+                        # The box of a tree without splits has no intervals because it contains the entire input space
+                        is_entire_space = not accessible_leaf.box.intervals and not clique["box"].intervals  # type: ignore
+                        if leaf_box.intervals or is_entire_space:
                             if (
-                                self._classifier.nb_classes > 2
+                                not self._is_single_score
                                 and target_label is not None
                                 and target_label == accessible_leaf.class_label
                             ):
@@ -372,7 +377,7 @@ class RobustnessVerificationTreeModelsCliqueMethod:
                 if i == 0:
                     best_score = clique["value"]  # type: ignore
                 else:
-                    if label < 0.5 and self._classifier.nb_classes <= 2:
+                    if label < 0.5 and self._is_single_score:
                         best_score = max(best_score, clique["value"])  # type: ignore
                     else:
                         best_score = min(best_score, clique["value"])  # type: ignore
@@ -396,7 +401,7 @@ class RobustnessVerificationTreeModelsCliqueMethod:
         best_score: float = 0.0
 
         for i_level in range(self.max_level):
-            if self._classifier.nb_classes > 2 and i_level > 0:
+            if not self._is_single_score and i_level > 0:
                 target_label = None
             best_score, nodes = self._get_k_partite_clique(nodes, label=self.y[i_sample], target_label=target_label)
 
@@ -459,11 +464,7 @@ class RobustnessVerificationTreeModelsCliqueMethod:
         accessible_leaves = []
 
         for tree in self._trees:
-            if (
-                self._classifier.nb_classes <= 2
-                or target_label is None
-                or tree.class_id in [self.y[i_sample], target_label]
-            ):
+            if self._is_single_score or target_label is None or tree.class_id in [self.y[i_sample], target_label]:
 
                 leaves = []
 

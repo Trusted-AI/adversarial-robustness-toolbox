@@ -227,30 +227,54 @@ class XGBoostClassifier(ClassifierDecisionTree):
 
     def get_trees(self) -> list[Tree]:
         """
-        Get the decision trees.
+        Get the decision trees. The base score of the model is included in the leaf values of the first tree of each
+        class.
 
         :return: A list of decision trees.
         """
+        from xgboost import DMatrix
+
         from art.metrics.verification_decisions_trees import Box, Tree
 
-        booster_dump = self._model.get_booster().get_dump(dump_format="json")
+        booster = self._model.get_booster()
+        # Models trained with early stopping only use the trees up to the best iteration
+        best_iteration = getattr(self._model, "best_iteration", None)
+        if best_iteration is not None:
+            booster = booster[: best_iteration + 1]
+        booster_dump = booster.get_dump(dump_format="json")
+
+        # The score to which each tree belongs, and the weights of the trees of `dart` boosters
+        gradient_booster = json.loads(booster.save_raw(raw_format="json"))["learner"]["gradient_booster"]
+        tree_model = gradient_booster.get("gbtree", gradient_booster)["model"]
+        tree_scores = tree_model["tree_info"]
+        tree_weights = gradient_booster.get("weight_drop") or tree_model.get("weight_drop") or [1.0] * len(tree_scores)
+
+        # The base score is the difference between the raw prediction of a sample and the values of its leaves
+        sample = DMatrix(
+            np.zeros((1, booster.num_features()), dtype=np.float32),
+            feature_names=booster.feature_names,
+            feature_types=booster.feature_types,
+        )
+        base_scores = booster.predict(sample, output_margin=True).reshape(-1).astype(float)
+        sample_leaves = booster.predict(sample, pred_leaf=True).reshape(-1).astype(int)
         trees = []
 
         for i_tree, tree_dump in enumerate(booster_dump):
             box = Box()
-
-            if self._model.n_classes_ == 2:
-                class_label = -1
-            else:
-                class_label = i_tree % self._model.n_classes_
+            i_score = tree_scores[i_tree]
+            class_label = -1 if len(base_scores) == 1 else i_score  # binary classifiers have a single score
 
             tree_json = json.loads(tree_dump)
-            trees.append(
-                Tree(
-                    class_id=class_label,
-                    leaf_nodes=self._get_leaf_nodes(tree_json, i_tree, class_label, box),
-                )
-            )
+            leaf_nodes = self._get_leaf_nodes(tree_json, i_tree, class_label, box)
+            for leaf_node in leaf_nodes:
+                leaf_node.value *= tree_weights[i_tree]
+                if leaf_node.node_id == sample_leaves[i_tree]:
+                    base_scores[i_score] -= leaf_node.value
+            trees.append(Tree(class_id=class_label, leaf_nodes=leaf_nodes))
+
+        for i_score, base_score in enumerate(base_scores):
+            for leaf_node in trees[tree_scores.index(i_score)].leaf_nodes:
+                leaf_node.value += base_score
 
         return trees
 

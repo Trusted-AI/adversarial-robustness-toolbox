@@ -166,10 +166,7 @@ class LightGBMClassifier(ClassifierDecisionTree):
         for i_tree, tree_dump in enumerate(booster_dump):
             box = Box()
 
-            if self._model._Booster__num_class == 2:
-                class_label = -1
-            else:
-                class_label = i_tree % self._model._Booster__num_class
+            class_label = i_tree % self._model._Booster__num_class
 
             trees.append(
                 Tree(
@@ -206,12 +203,12 @@ class LightGBMClassifier(ClassifierDecisionTree):
             leaf_nodes += self._get_leaf_nodes(node_left, i_tree, class_label, box_left)
             leaf_nodes += self._get_leaf_nodes(node_right, i_tree, class_label, box_right)
 
-        if "leaf_index" in node:
+        if "leaf_value" in node:
             leaf_nodes.append(
                 LeafNode(
                     tree_id=i_tree,
                     class_label=class_label,
-                    node_id=node["leaf_index"],
+                    node_id=node.get("leaf_index", 0),  # trees without splits have no leaf index
                     box=box,
                     value=node["leaf_value"],
                 )

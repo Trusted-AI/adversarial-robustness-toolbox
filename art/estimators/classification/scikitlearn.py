@@ -361,11 +361,11 @@ class ScikitlearnDecisionTreeClassifier(ScikitlearnClassifier):
 
     def get_values_at_node(self, node_id: int) -> np.ndarray:
         """
-        Returns the feature of given id for a node.
+        Returns the class probabilities of a node.
 
         :return: Normalized values at node node_id.
         """
-        return self.model.tree_.value[node_id] / np.linalg.norm(self.model.tree_.value[node_id])
+        return self.model.tree_.value[node_id] / np.sum(self.model.tree_.value[node_id])
 
     def _get_leaf_nodes(self, node_id, i_tree, class_label, box) -> list[LeafNode]:
         from art.metrics.verification_decisions_trees import Box, Interval, LeafNode
@@ -634,14 +634,24 @@ class ScikitlearnGradientBoostingClassifier(ScikitlearnClassifier, DecisionTreeM
 
     def get_trees(self) -> list[Tree]:
         """
-        Get the decision trees.
+        Get the decision trees. The leaf values are scaled with the learning rate of the model, and the initial
+        prediction of the model is included in the leaf values of the first tree of each class.
 
         :return: A list of decision trees.
         """
+        from sklearn.dummy import DummyClassifier
+
         from art.metrics.verification_decisions_trees import Box, Tree
 
         trees = []
         num_trees, num_classes = self.model.estimators_.shape
+
+        init = self.model.init_
+        if not isinstance(init, DummyClassifier) and not (isinstance(init, str) and init == "zero"):
+            raise NotImplementedError(
+                "The decision trees do not describe the model if the argument `init` of the model is an estimator."
+            )
+        init_scores = self.model._raw_predict_init(np.zeros((1, self.model.n_features_in_), dtype=np.float32))[0]
 
         for i_tree in range(num_trees):
             box = Box()
@@ -656,12 +666,13 @@ class ScikitlearnGradientBoostingClassifier(ScikitlearnClassifier, DecisionTreeM
                 else:
                     class_label = i_class
 
-                trees.append(
-                    Tree(
-                        class_id=class_label,
-                        leaf_nodes=decision_tree_classifier._get_leaf_nodes(0, i_tree, class_label, box),
-                    )
-                )
+                leaf_nodes = decision_tree_classifier._get_leaf_nodes(0, i_tree, class_label, box)
+                for leaf_node in leaf_nodes:
+                    leaf_node.value *= self.model.learning_rate
+                    if i_tree == 0:
+                        leaf_node.value += init_scores[i_class]
+
+                trees.append(Tree(class_id=class_label, leaf_nodes=leaf_nodes))
 
         return trees
 
