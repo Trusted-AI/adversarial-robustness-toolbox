@@ -186,6 +186,38 @@ def test_check_params(art_warning, image_dl_estimator_for_attack):
         art_warning(e)
 
 
+@pytest.mark.skip_framework("keras", "non_dl_frameworks", "kerastf")
+def test_set_params(art_warning, image_dl_estimator):
+    try:
+        classifier, _ = image_dl_estimator(from_logits=True)
+
+        # The standard attacks have to use the updated parameters
+        attack = AutoAttack(estimator=classifier)
+        attack.set_params(norm=2, eps=1.5, eps_step=0.5, batch_size=16)
+        expected = AutoAttack(estimator=classifier, norm=2, eps=1.5, eps_step=0.5, batch_size=16)
+
+        assert [type(a) for a in attack.attacks] == [type(a) for a in expected.attacks]
+        for attack_i, expected_i in zip(attack.attacks, expected.attacks):
+            for name in ["norm", "eps", "eps_step", "batch_size", "loss_type"]:
+                assert getattr(attack_i, name, None) == getattr(expected_i, name, None)
+
+        standard_attacks = attack.attacks
+        attack.set_params(targeted=True, parallel_pool_size=2)
+        assert attack.targeted
+        assert attack.parallel_pool_size == 2
+        assert attack.attacks is standard_attacks
+
+        # Attacks provided by the user are not modified
+        attacks = [SquareAttack(estimator=classifier, norm=np.inf, max_iter=10, eps=0.3)]
+        for user_attack in [AutoAttack(estimator=classifier, attacks=attacks), attack]:
+            user_attack.set_params(attacks=attacks)
+            user_attack.set_params(eps=0.1)
+            assert user_attack.attacks is attacks
+            assert attacks[0].eps == 0.3
+    except ARTTestException as e:
+        art_warning(e)
+
+
 @pytest.mark.framework_agnostic
 def test_classifier_type_check_fail(art_warning):
     try:

@@ -61,7 +61,7 @@ class AutoAttack(EvasionAttack):
         "batch_size",
         "estimator_orig",
         "targeted",
-        "parallel",
+        "parallel_pool_size",
     ]
 
     _estimator_requirements = (BaseEstimator, ClassifierMixin)
@@ -101,52 +101,12 @@ class AutoAttack(EvasionAttack):
         """
         super().__init__(estimator=estimator)
 
-        if attacks is None or not attacks:
-            attacks = []
-            attacks.append(
-                AutoProjectedGradientDescent(
-                    estimator=estimator,  # type: ignore
-                    norm=norm,
-                    eps=eps,
-                    eps_step=eps_step,
-                    max_iter=100,
-                    targeted=False,
-                    nb_random_init=5,
-                    batch_size=batch_size,
-                    loss_type="cross_entropy",
-                )
-            )
-            attacks.append(
-                AutoProjectedGradientDescent(
-                    estimator=estimator,  # type: ignore
-                    norm=norm,
-                    eps=eps,
-                    eps_step=eps_step,
-                    max_iter=100,
-                    targeted=False,
-                    nb_random_init=5,
-                    batch_size=batch_size,
-                    loss_type="difference_logits_ratio",
-                )
-            )
-            attacks.append(
-                DeepFool(
-                    classifier=estimator,  # type: ignore
-                    max_iter=100,
-                    epsilon=1e-3,
-                    nb_grads=10,
-                    batch_size=batch_size,
-                )
-            )
-            attacks.append(
-                SquareAttack(estimator=estimator, norm=norm, max_iter=5000, eps=eps, p_init=0.8, nb_restarts=5)
-            )
-
         self.norm = norm
         self.eps = eps
         self.eps_step = eps_step
-        self.attacks = attacks
         self.batch_size = batch_size
+        self._use_standard_attacks = not attacks
+        self.attacks = attacks if attacks else self._get_standard_attacks()
         if estimator_orig is not None:
             self.estimator_orig = estimator_orig
         else:
@@ -156,6 +116,69 @@ class AutoAttack(EvasionAttack):
         self.parallel_pool_size = parallel_pool_size
         self.best_attacks: np.ndarray = np.array([])
         self._check_params()
+
+    def _get_standard_attacks(self) -> list[EvasionAttack]:
+        """
+        Create the standard attacks with the current parameters of this attack.
+        """
+        attacks: list[EvasionAttack] = []
+        attacks.append(
+            AutoProjectedGradientDescent(
+                estimator=self.estimator,  # type: ignore
+                norm=self.norm,
+                eps=self.eps,
+                eps_step=self.eps_step,
+                max_iter=100,
+                targeted=False,
+                nb_random_init=5,
+                batch_size=self.batch_size,
+                loss_type="cross_entropy",
+            )
+        )
+        attacks.append(
+            AutoProjectedGradientDescent(
+                estimator=self.estimator,  # type: ignore
+                norm=self.norm,
+                eps=self.eps,
+                eps_step=self.eps_step,
+                max_iter=100,
+                targeted=False,
+                nb_random_init=5,
+                batch_size=self.batch_size,
+                loss_type="difference_logits_ratio",
+            )
+        )
+        attacks.append(
+            DeepFool(
+                classifier=self.estimator,  # type: ignore
+                max_iter=100,
+                epsilon=1e-3,
+                nb_grads=10,
+                batch_size=self.batch_size,
+            )
+        )
+        attacks.append(
+            SquareAttack(
+                estimator=self.estimator, norm=self.norm, max_iter=5000, eps=self.eps, p_init=0.8, nb_restarts=5
+            )
+        )
+        return attacks
+
+    def set_params(self, **kwargs) -> None:
+        """
+        Take in a dictionary of parameters and apply attack-specific checks before saving them as attributes. The
+        standard attacks are created again if one of their parameters changes. Attacks provided by the user in `attacks`
+        are not modified.
+
+        :param kwargs: A dictionary of attack-specific parameters.
+        """
+        super().set_params(**kwargs)
+
+        if "attacks" in kwargs:
+            self._use_standard_attacks = not self.attacks
+
+        if self._use_standard_attacks and not {"attacks", "norm", "eps", "eps_step", "batch_size"}.isdisjoint(kwargs):
+            self.attacks = self._get_standard_attacks()
 
     def generate(self, x: np.ndarray, y: np.ndarray | None = None, **kwargs) -> np.ndarray:
         """

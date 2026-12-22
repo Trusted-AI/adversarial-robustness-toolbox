@@ -20,6 +20,7 @@ import logging
 import unittest
 
 import numpy as np
+import torch
 import torch.nn.functional as f
 from torch import nn, optim
 
@@ -91,6 +92,47 @@ class TestMetrics(unittest.TestCase):
         adv_crafter = HopSkipJump(classifier, **params)
         adv_acc = adversarial_accuracy(classifier, x_train, attack_crafter=adv_crafter)
         self.assertLess(adv_acc, 0.2)
+
+    def test_supported_methods(self):
+        # The classifier only depends on the mean of the image, the minimal L_inf perturbation is |mean - 0.5|
+        class MeanModel(nn.Module):
+            def __init__(self):
+                super().__init__()
+                self.scale = nn.Parameter(torch.tensor(20.0))
+
+            def forward(self, x):
+                diff = self.scale * (x.flatten(1).mean(1) - 0.5)
+                return torch.stack([diff, -diff, 0 * diff - 5.0], dim=1)
+
+        classifier = PyTorchClassifier(
+            model=MeanModel(),
+            loss=nn.CrossEntropyLoss(),
+            input_shape=(1, 8, 8),
+            nb_classes=3,
+            clip_values=(0.0, 1.0),
+        )
+        means = np.array([0.25, 0.42, 0.56, 0.9], dtype=np.float32)
+        x = np.ones((4, 1, 8, 8), dtype=np.float32) * means.reshape((4, 1, 1, 1))
+
+        expected = np.mean(np.abs(means - 0.5) / means)
+
+        for attack_name, eps, expected_acc in [("fgsm", 0.1, 0.5), ("fgsm", 0.45, 0.0), ("auto", 0.45, 0.0)]:
+            params = {"eps": eps, "eps_step": 0.01}
+            adv_acc = adversarial_accuracy(classifier, x, attack_name=attack_name, attack_params=params)
+            self.assertEqual(adv_acc, expected_acc)
+
+        # HopSkipJump approaches the minimal perturbation from above
+        for norm in [2, np.inf, "inf"]:
+            params = {"norm": norm, "max_iter": 10, "max_eval": 1000, "verbose": False}
+            emp_robust = empirical_robustness(classifier, x, "hsj", params)
+            self.assertGreater(emp_robust, 0.99 * expected)
+            self.assertLess(emp_robust, 1.6 * expected)
+        self.assertEqual(adversarial_accuracy(classifier, x, attack_name="hsj", attack_params=params), 0.0)
+
+        for attack_name in ["fgsm", "auto"]:
+            params = {"norm": "inf", "eps": 0.45, "eps_step": 0.01}
+            emp_robust = empirical_robustness(classifier, x, attack_name, params)
+            self.assertGreater(emp_robust, 0.99 * expected)
 
     def test_loss_sensitivity(self):
         (x_train, y_train), (_, _), _, _ = load_mnist()

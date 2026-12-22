@@ -131,7 +131,8 @@ def adversarial_accuracy(
             logger.warning("The input range is outside [0,1]. Please consider using `attack_crafter` instead.")
 
         attack_crafter = get_crafter(classifier, attack_name, attack_params)
-        attack_crafter.set_params(minimal=True)
+        if "minimal" in attack_crafter.attack_params:
+            attack_crafter.set_params(minimal=True)
 
     adv_x = attack_crafter.generate(x)
 
@@ -158,7 +159,7 @@ def empirical_robustness(
     """
     Compute the Empirical Robustness of a classifier object over the sample `x` for a given adversarial crafting
     method `attack`. This is equivalent to computing the minimal perturbation that the attacker must introduce for a
-    successful attack.
+    successful attack. The attack `auto` does not search for the smallest perturbation, its result is an upper bound.
 
     | Paper link: https://arxiv.org/abs/1511.04599
 
@@ -171,7 +172,8 @@ def empirical_robustness(
     :return: The average empirical robustness computed on `x`.
     """
     crafter = get_crafter(classifier, attack_name, attack_params)
-    crafter.set_params(minimal=True)
+    if "minimal" in crafter.attack_params:
+        crafter.set_params(minimal=True)
     adv_x = crafter.generate(x)
 
     # Predict the labels for adversarial examples
@@ -184,7 +186,7 @@ def empirical_robustness(
 
     norm_type = 2
     if hasattr(crafter, "norm"):
-        norm_type = crafter.norm  # type: ignore
+        norm_type = np.inf if crafter.norm == "inf" else crafter.norm  # type: ignore
     perts_norm = la.norm((adv_x - x).reshape(x.shape[0], -1), ord=norm_type, axis=1)
     perts_norm = perts_norm[idxs]
 
