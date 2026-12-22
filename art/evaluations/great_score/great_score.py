@@ -31,7 +31,7 @@ class GreatScorePyTorch(Evaluation):
         self.classifier = classifier
         super().__init__()
 
-    def evaluate(self, x: np.ndarray, y: np.ndarray) -> tuple[list[float], float]:
+    def evaluate(self, x: np.ndarray, y: np.ndarray) -> tuple[float, float]:
         """
         Calculate the GREAT score and accuracy for given samples using the specified model.
 
@@ -43,7 +43,7 @@ class GreatScorePyTorch(Evaluation):
         # Calculate accuracy
         y_pred: np.ndarray = self.classifier.predict(x=x)
         correct_predictions: np.ndarray = np.argmax(y_pred, axis=1) == np.argmax(y, axis=1)
-        accuracy = np.mean(correct_predictions)
+        accuracy = float(np.mean(correct_predictions))
 
         # Calculate the GREAT score
         k = 2
@@ -53,6 +53,6 @@ class GreatScorePyTorch(Evaluation):
         sorted_order = np.argsort(top2_values, axis=1)[:, ::-1]
         top2_values_sorted = np.take_along_axis(top2_values, sorted_order, axis=1)
         great_scores = np.where(correct_predictions, top2_values_sorted[:, 0] - top2_values_sorted[:, 1], 0)
-        average_great_score = np.mean(great_scores)
+        average_great_score = float(np.mean(great_scores))
 
         return average_great_score, accuracy

@@ -191,7 +191,7 @@ def empirical_robustness(
     return np.mean(perts_norm / la.norm(x[idxs].reshape(np.sum(idxs), -1), ord=norm_type, axis=1))
 
 
-def loss_sensitivity(classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE, x: np.ndarray, y: np.ndarray) -> np.ndarray:
+def loss_sensitivity(classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE, x: np.ndarray, y: np.ndarray) -> float:
     """
     Local loss sensitivity estimated through the gradients of the prediction at points in `x`.
 
@@ -205,7 +205,7 @@ def loss_sensitivity(classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE, x: np.ndarray, 
     grads = classifier.loss_gradient(x, y)
     norm = la.norm(grads.reshape(grads.shape[0], -1), ord=2, axis=1)
 
-    return np.mean(norm)
+    return float(np.mean(norm))
 
 
 def clever(

@@ -172,12 +172,12 @@ class ZonoBounds:
         for j in range(cent.shape[1]):
             # we assume that each feature will start with just a single eps term
             row_of_eps = np.argmax(eps[:, j])
-            if cent[:, j] < eps[row_of_eps, j]:
-                eps[row_of_eps, j] = (eps[row_of_eps, j] + cent[:, j]) / 2
-                cent[:, j] = eps[row_of_eps, j]
-            elif cent[:, j] > (1 - eps[row_of_eps, j]):
-                eps[row_of_eps, j] = (eps[row_of_eps, j] + (1 - cent[:, j])) / 2
-                cent[:, j] = 1 - eps[row_of_eps, j]
+            if cent[0, j] < eps[row_of_eps, j]:
+                eps[row_of_eps, j] = (eps[row_of_eps, j] + cent[0, j]) / 2
+                cent[0, j] = eps[row_of_eps, j]
+            elif cent[0, j] > (1 - eps[row_of_eps, j]):
+                eps[row_of_eps, j] = (eps[row_of_eps, j] + (1 - cent[0, j])) / 2
+                cent[0, j] = 1 - eps[row_of_eps, j]
 
         return cent, eps
 
