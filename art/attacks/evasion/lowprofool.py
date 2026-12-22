@@ -43,7 +43,7 @@ from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
 
 logger = logging.getLogger(__name__)
 

@@ -39,7 +39,7 @@ class InputFilter(ABCMeta):
     Metaclass to ensure that inputs are ndarray for all the subclass generate and extract calls.
     """
 
-    def __init__(cls, name, bases, clsdict):
+    def __init__(self, name, bases, clsdict):
         """
         This function overrides any existing generate or extract methods with a new method that
         ensures the input is a ndarray. There is an assumption that the input object has implemented
@@ -84,11 +84,11 @@ class InputFilter(ABCMeta):
         for item in replacement_list_no_y:
             if item in clsdict:
                 new_function = make_replacement(clsdict, item, False)
-                setattr(cls, item, new_function)
+                setattr(self, item, new_function)
         for item in replacement_list_has_y:
             if item in clsdict:
                 new_function = make_replacement(clsdict, item, True)
-                setattr(cls, item, new_function)
+                setattr(self, item, new_function)
 
 
 class ClassifierMixin(ABC, metaclass=InputFilter):

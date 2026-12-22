@@ -30,7 +30,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 import six
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.estimators.pytorch import PyTorchEstimator
 from art.estimators.regression.regressor import RegressorMixin
 

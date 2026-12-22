@@ -22,8 +22,9 @@ This module implements clean-label attacks on Neural Networks.
 from __future__ import annotations
 
 import logging
+from collections.abc import Callable
 from functools import reduce
-from typing import TYPE_CHECKING
+from typing import TYPE_CHECKING, Any
 
 import numpy as np
 from tqdm.auto import trange
@@ -34,7 +35,9 @@ from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.classification.pytorch import PyTorchClassifier
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    import torch
+
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -272,13 +275,15 @@ def get_class_name(obj: object) -> str:
     return module + "." + obj.__class__.__name__
 
 
-def tensor_norm(tensor, norm_type: float | str = 2):  # pylint: disable=inconsistent-return-statements
+def tensor_norm(
+    tensor, norm_type: float | str = 2
+) -> Callable[..., Any | torch.Tensor]:  # pylint: disable=unused-argument
     """
     Compute the norm of a tensor.
 
     :param tensor: A tensor from a supported ART neural network.
     :param norm_type: Order of the norm.
-    :return: A tensor with the norm applied.
+    :return: The norm function of the framework of the tensor.
     """
     torch_tensor_types = ("torch.Tensor", "torch.float", "torch.double", "torch.long")
     supported_types = torch_tensor_types
@@ -286,7 +291,6 @@ def tensor_norm(tensor, norm_type: float | str = 2):  # pylint: disable=inconsis
     if tensor_type not in supported_types:  # pragma: no cover
         raise TypeError("Tensor type `" + tensor_type + "` is not supported")
 
-    if tensor_type in torch_tensor_types:  # pragma: no cover
-        import torch
+    import torch
 
-        return torch.norm
+    return torch.norm

@@ -38,7 +38,7 @@ from art.preprocessing.standardisation_mean_std.pytorch import (
 
 if TYPE_CHECKING:
 
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 

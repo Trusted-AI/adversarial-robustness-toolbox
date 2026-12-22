@@ -35,19 +35,19 @@ from tqdm.auto import trange
 
 from art.attacks.attack import EvasionAttack
 from art.config import ART_NUMPY_DTYPE
+from art.estimator_utils import compute_success
 from art.estimators.classification.classifier import ClassGradientsMixin
 from art.estimators.estimator import BaseEstimator
 from art.optimizers import Adam
 from art.utils import (
     check_and_transform_label_format,
-    compute_success,
     get_labels_np_array,
     original_to_tanh,
     tanh_to_original,
 )
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE
 
 logger = logging.getLogger(__name__)
 

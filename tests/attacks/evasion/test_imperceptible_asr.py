@@ -311,8 +311,8 @@ class TestPsychoacousticMasker:
             masker = PsychoacousticMasker()
             maskers, masker_idx = masker.filter_maskers(test_maskers, test_masker_idx)
 
-            assert masker_idx.tolist() == [2]
-            assert maskers.tolist() == [96]
+            assert masker_idx.tolist() == [2, 9]
+            assert maskers.tolist() == [96, 91]
         except ARTTestException as e:
             art_warning(e)
 

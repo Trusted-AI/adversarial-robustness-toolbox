@@ -34,9 +34,8 @@ import numpy as np
 import six
 from tqdm.auto import trange
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.attacks.attack import EvasionAttack
-from art.config import ART_NUMPY_DTYPE
 from art.data_generators import DataGenerator
 from art.defences.trainer.adversarial_trainer_oaat import AdversarialTrainerOAAT
 from art.estimators.classification.pytorch import PyTorchClassifier
@@ -44,6 +43,8 @@ from art.utils import check_and_transform_label_format, random_sphere
 
 if TYPE_CHECKING:
     import torch
+
+ART_NUMPY_DTYPE = config.ART_NUMPY_DTYPE
 
 logger = logging.getLogger(__name__)
 EPS = 1e-8  # small value required for avoiding division by zero and for KLDivLoss to make probability vector non-zero
