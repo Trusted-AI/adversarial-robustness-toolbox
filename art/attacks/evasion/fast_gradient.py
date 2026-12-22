@@ -48,6 +48,14 @@ if TYPE_CHECKING:
 logger = logging.getLogger(__name__)
 
 
+def _within_budget(current_eps: int | float | np.ndarray, eps: int | float | np.ndarray) -> bool:
+    """
+    Whether every `current_eps` is at most `eps`, up to rounding: summing `eps_step` repeatedly can overshoot `eps` by
+    a rounding error (0.1 + 0.1 + 0.1 > 0.3), which would skip the last step that reaches `eps`.
+    """
+    return bool(np.all((current_eps <= eps) | np.isclose(current_eps, eps)))
+
+
 class FastGradientMethod(EvasionAttack):
     """
     This attack was originally implemented by Goodfellow et al. (2015) with the infinity norm (and is known as the "Fast
@@ -164,15 +172,15 @@ class FastGradientMethod(EvasionAttack):
             if isinstance(self.eps, np.ndarray) and isinstance(self.eps_step, np.ndarray):
                 if len(self.eps.shape) == len(x.shape) and self.eps.shape[0] == x.shape[0]:
                     current_eps = self.eps_step[batch_index_1:batch_index_2]
-                    partial_stop_condition = bool((current_eps <= self.eps[batch_index_1:batch_index_2]).all())
+                    partial_stop_condition = _within_budget(current_eps, self.eps[batch_index_1:batch_index_2])
 
                 else:
                     current_eps = self.eps_step
-                    partial_stop_condition = bool((current_eps <= self.eps).all())
+                    partial_stop_condition = _within_budget(current_eps, self.eps)
 
             else:
                 current_eps = self.eps_step
-                partial_stop_condition = current_eps <= self.eps
+                partial_stop_condition = _within_budget(current_eps, self.eps)
 
             while active_indices.size > 0 and partial_stop_condition:
                 # Adversarial crafting
@@ -192,15 +200,15 @@ class FastGradientMethod(EvasionAttack):
                 if isinstance(self.eps, np.ndarray) and isinstance(self.eps_step, np.ndarray):
                     if len(self.eps.shape) == len(x.shape) and self.eps.shape[0] == x.shape[0]:
                         current_eps = current_eps + self.eps_step[batch_index_1:batch_index_2]
-                        partial_stop_condition = bool((current_eps <= self.eps[batch_index_1:batch_index_2]).all())
+                        partial_stop_condition = _within_budget(current_eps, self.eps[batch_index_1:batch_index_2])
 
                     else:
                         current_eps = current_eps + self.eps_step
-                        partial_stop_condition = bool((current_eps <= self.eps).all())
+                        partial_stop_condition = _within_budget(current_eps, self.eps)
 
                 else:
                     current_eps = current_eps + self.eps_step
-                    partial_stop_condition = current_eps <= self.eps
+                    partial_stop_condition = _within_budget(current_eps, self.eps)
 
             adv_x[batch_index_1:batch_index_2] = batch
 

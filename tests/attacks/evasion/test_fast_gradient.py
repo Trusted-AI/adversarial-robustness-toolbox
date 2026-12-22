@@ -151,6 +151,22 @@ def test_minimal_perturbations_images(art_warning, fix_get_mnist_subset, image_d
         art_warning(e)
 
 
+@pytest.mark.framework_agnostic
+def test_minimal_perturbations_reach_eps(art_warning, fix_get_mnist_subset, image_dl_estimator_for_attack):
+    try:
+        classifier = image_dl_estimator_for_attack(FastGradientMethod)
+        _, _, x_test_mnist, _ = fix_get_mnist_subset
+
+        # 0.1 + 0.1 + 0.1 is slightly above 0.3, so the last step that reaches eps must still be taken. With eps=5.0
+        # (test_minimal_perturbations_images) some of these samples need a perturbation of 0.3.
+        attack = FastGradientMethod(classifier, eps=0.3, eps_step=0.1, minimal=True, batch_size=11)
+        x_test_adv = attack.generate(x_test_mnist)
+
+        np.testing.assert_allclose(np.max(np.abs(x_test_adv - x_test_mnist)), 0.3, atol=1e-5)
+    except ARTTestException as e:
+        art_warning(e)
+
+
 @pytest.mark.parametrize("norm", [np.inf, 1, 2, 10])
 @pytest.mark.skip_framework("pytorch")  # temporarily skipping for pytorch until find bug fix in bounded test
 @pytest.mark.framework_agnostic
