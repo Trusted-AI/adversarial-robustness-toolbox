@@ -439,6 +439,41 @@ class TestCarlini(TestBase):
         if sess is not None:
             sess.close()
 
+    def test_tensorflow_mnist_LInf_targeted_success(self):
+        """
+        In targeted mode an example may only be kept if it is classified as the target class: every input that the
+        attack modifies must be predicted as its target, all others must be returned unchanged.
+        :return:
+        """
+        # Build TensorFlowClassifier
+        tfc, sess = get_image_classifier_tf(from_logits=True)
+
+        y_pred = np.argmax(tfc.predict(self.x_test_mnist), axis=1)
+        target = (y_pred + 1) % tfc.nb_classes
+
+        clinfm = CarliniLInfMethod(
+            classifier=tfc,
+            targeted=True,
+            max_iter=10,
+            learning_rate=1.0,
+            initial_const=1,
+            largest_const=1.1,
+            verbose=False,
+        )
+        x_test_adv = clinfm.generate(self.x_test_mnist, y=target)
+
+        y_pred_adv = np.argmax(tfc.predict(x_test_adv), axis=1)
+        # The attack works in float32: ignore differences caused only by the dtype conversion of the inputs
+        modified = np.any(np.abs(x_test_adv - self.x_test_mnist).reshape(self.n_test, -1) > 1e-6, axis=1)
+
+        self.assertTrue(modified.any())
+        np.testing.assert_array_equal(y_pred_adv[modified], target[modified])
+        np.testing.assert_array_almost_equal(x_test_adv[~modified], self.x_test_mnist[~modified])
+
+        # Clean-up session
+        if sess is not None:
+            sess.close()
+
     # @unittest.skipIf(
     #     not (int(keras.__version__.split(".")[0]) == 2 and int(keras.__version__.split(".")[1]) >= 3),
     #     reason="Keras 2.3 or later or TensorFlow-Keras required to support selected combination of loss "
