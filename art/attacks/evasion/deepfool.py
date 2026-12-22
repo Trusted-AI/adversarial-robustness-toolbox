@@ -171,11 +171,11 @@ class DeepFool(EvasionAttack):
                 r_var = r_var.reshape((-1,) + (1,) * (len(x.shape) - 1))
                 r_var = r_var * grad_diff[np.arange(len(grad_diff)), l_var]
 
-                # Add perturbation and clip result
+                # Add perturbation and clip result. `r_var` is already in input units (the gradients are taken with
+                # respect to the input), so it is not scaled by the width of `clip_values`.
                 if self.estimator.clip_values is not None:
                     batch[active_indices] = np.clip(
-                        batch[active_indices]
-                        + r_var[active_indices] * (self.estimator.clip_values[1] - self.estimator.clip_values[0]),
+                        batch[active_indices] + r_var[active_indices],
                         self.estimator.clip_values[0],
                         self.estimator.clip_values[1],
                     )

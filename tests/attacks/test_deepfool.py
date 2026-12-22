@@ -249,6 +249,39 @@ class TestDeepFool(TestBase):
         accuracy = np.sum(predictions_adv == np.argmax(self.y_test_iris, axis=1)) / self.y_test_iris.shape[0]
         logger.info("Accuracy on Iris with DeepFool adversarial examples: %.2f%%", (accuracy * 100))
 
+    def test_perturbation_does_not_depend_on_input_range(self):
+        import torch
+
+        from art.estimators.classification import PyTorchClassifier
+
+        # The same function on inputs in [0, 1] and in [0, 255]: DeepFool should find the same perturbation, scaled
+        # by 255, instead of steps scaled up by the width of clip_values.
+        torch.manual_seed(1234)
+        model_01 = torch.nn.Sequential(torch.nn.Linear(4, 16), torch.nn.ReLU(), torch.nn.Linear(16, 3))
+        optimizer = torch.optim.Adam(model_01.parameters(), lr=0.01)
+        x_train = torch.tensor(self.x_train_iris, dtype=torch.float32)
+        y_train = torch.tensor(np.argmax(self.y_train_iris, axis=1))
+        for _ in range(300):
+            optimizer.zero_grad()
+            torch.nn.functional.cross_entropy(model_01(x_train), y_train).backward()
+            optimizer.step()
+        scale = torch.nn.Linear(4, 4, bias=False)
+        with torch.no_grad():
+            scale.weight.copy_(torch.eye(4) / 255.0)
+        model_255 = torch.nn.Sequential(scale, *model_01)
+
+        x_01 = self.x_test_iris[:20].astype(np.float32)
+        perturbation_norms = []
+        for model, x, clip_values in ((model_01, x_01, (0.0, 1.0)), (model_255, x_01 * 255.0, (0.0, 255.0))):
+            classifier = PyTorchClassifier(
+                model, loss=torch.nn.CrossEntropyLoss(), input_shape=(4,), nb_classes=3, clip_values=clip_values
+            )
+            x_adv = DeepFool(classifier, max_iter=10, verbose=False).generate(x)
+            perturbation_norms.append(np.linalg.norm(x_adv - x, axis=1) / (clip_values[1] - clip_values[0]))
+
+        # Not exactly equal: the small constants that guard against division by zero weigh differently on each scale.
+        np.testing.assert_allclose(perturbation_norms[1], perturbation_norms[0], rtol=0.02)
+
     def test_check_params(self):
 
         ptc = get_image_classifier_pt(from_logits=True)
