@@ -19,7 +19,6 @@
 This module implements One Pixel Shortcut attacks on Deep Neural Networks.
 """
 
-
 from __future__ import annotations
 
 import numpy as np
