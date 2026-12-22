@@ -17,10 +17,13 @@
 # Software.
 
 from __future__ import annotations
+
 import logging
+from unittest.mock import patch
+
 import numpy as np
 import pytest
-from unittest.mock import patch
+
 from art.attacks.poisoning.one_pixel_shortcut_attack import OnePixelShortcutAttack
 from tests.utils import ARTTestException
 
@@ -88,7 +91,8 @@ def test_multi_channel_consistency():
 def test_one_pixel_effect_with_pytorchclassifier():
     try:
         import torch
-        import torch.nn as nn
+        from torch import nn
+
         from art.estimators.classification import PyTorchClassifier
 
         torch.manual_seed(0)

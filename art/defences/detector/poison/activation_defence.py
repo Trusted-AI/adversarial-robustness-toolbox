@@ -36,12 +36,14 @@ import numpy as np
 from sklearn.cluster import KMeans, MiniBatchKMeans
 
 from art.data_generators import DataGenerator
+from art.defences.detector.poison.clustering_analyzer import (
+    ClusterAnalysisType,
+    get_cluster_analyzer,
+)
 from art.defences.detector.poison.ground_truth_evaluator import GroundTruthEvaluator
 from art.defences.detector.poison.poison_filtering_defence import PoisonFilteringDefence
 from art.utils import segment_by_class
 from art.visualization import create_sprite, plot_3d, save_image
-
-from art.defences.detector.poison.clustering_analyzer import ClusterAnalysisType, get_cluster_analyzer
 
 if TYPE_CHECKING:
     from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE

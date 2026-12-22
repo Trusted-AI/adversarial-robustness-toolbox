@@ -8,16 +8,14 @@ This module implements the total variance minimization defence `TotalVarMin` in 
     https://arxiv.org/abs/1902.06705
 """
 
-from __future__ import absolute_import, division, print_function, unicode_literals, annotations
+from __future__ import annotations
 
 import logging
 from typing import TYPE_CHECKING
 
-from tqdm.auto import tqdm
-
-import torch
-
 import numpy as np
+import torch
+from tqdm.auto import tqdm
 
 from art.defences.preprocessor.preprocessor import PreprocessorPyTorch
 
@@ -45,7 +43,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
         lamb: float = 0.5,
         max_iter: int = 10,
         channels_first: bool = True,
-        clip_values: "CLIP_VALUES_TYPE | None" = None,
+        clip_values: CLIP_VALUES_TYPE | None = None,
         apply_fit: bool = False,
         apply_predict: bool = True,
         verbose: bool = False,
@@ -82,8 +80,8 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
         self._check_params()
 
     def forward(
-        self, x: "torch.Tensor", y: "torch.Tensor | None" = None
-    ) -> tuple["torch.Tensor", "torch.Tensor | None"]:
+        self, x: torch.Tensor, y: torch.Tensor | None = None
+    ) -> tuple[torch.Tensor, torch.Tensor | None]:
         """
         Apply total variance minimization to sample `x`.
 
@@ -102,7 +100,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
 
         x_preproc = x.clone()
 
-        B, C, H, W = x_preproc.shape
+        B, _C, _H, _W = x_preproc.shape
 
         # Minimize one input at a time (iterate over the batch dimension)
         for i in tqdm(range(B), desc="Variance minimization", disable=not self.verbose):
@@ -123,7 +121,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
 
         return x_preproc, y
 
-    def _minimize(self, x: "torch.Tensor", mask: "torch.Tensor") -> "torch.Tensor":
+    def _minimize(self, x: torch.Tensor, mask: torch.Tensor) -> torch.Tensor:
         """
         Minimize the total variance objective function for a single 3D image by
         iterating through its channels.
@@ -136,7 +134,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
 
         # Create a tensor to hold the final results for each channel
         z_min = x.clone()
-        C, H, W = x.shape
+        C, _H, _W = x.shape
 
         # Iterate over each channel of the single image
         for c in range(C):
@@ -150,7 +148,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
             # The optimizer works on this specific channel variable
             optimizer = torch.optim.LBFGS([res], max_iter=self.max_iter)
 
-            def closure():
+            def closure(optimizer=optimizer, res=res, c=c):
                 optimizer.zero_grad()
                 # Loss is calculated only for the current 2D channel
                 loss = self._loss_func(
@@ -169,8 +167,8 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
 
     @staticmethod
     def _loss_func(
-        z_init: "torch.Tensor", x: "torch.Tensor", mask: "torch.Tensor", norm: float, lamb: float, eps: float = 1e-6
-    ) -> "torch.Tensor":
+        z_init: torch.Tensor, x: torch.Tensor, mask: torch.Tensor, norm: float, lamb: float, eps: float = 1e-6
+    ) -> torch.Tensor:
         """
         Calculate the total variance minimization loss function.
         :param z_init: Initial guess for the optimization.
@@ -230,4 +228,4 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
             raise ValueError("Invalid 'clip_values': min >= max.")
 
         if not isinstance(self.verbose, bool):
-            raise ValueError("The argument `verbose` has to be of type bool.")
+            raise TypeError("The argument `verbose` has to be of type bool.")

@@ -21,7 +21,7 @@ import unittest
 
 import numpy as np
 
-import art.defences.detector.poison.clustering_analyzer as clustering_analyzer
+from art.defences.detector.poison import clustering_analyzer
 
 logger = logging.getLogger(__name__)
 

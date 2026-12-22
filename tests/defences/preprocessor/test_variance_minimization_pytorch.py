@@ -1,13 +1,12 @@
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import logging
 
-import torch
 import numpy as np
 import pytest
+import torch
 
-from art.defences.preprocessor.variance_minimization_pytorch import TotalVarMinPyTorch
 from art.defences.preprocessor.variance_minimization import TotalVarMin
+from art.defences.preprocessor.variance_minimization_pytorch import TotalVarMinPyTorch
 from tests.utils import ARTTestException
 
 logger = logging.getLogger(__name__)
@@ -434,7 +433,7 @@ def test_y_labels_passthrough(art_warning):
         x = np.random.rand(2, 3, 8, 8).astype(np.float32)
         y = np.array([0, 1])
 
-        x_processed, y_processed = preprocessor(x, y)
+        _x_processed, y_processed = preprocessor(x, y)
 
         assert np.array_equal(y, y_processed), "Labels should pass through unchanged"
         assert np.array_equal(y, y_processed), "Labels should pass through unchanged"
@@ -479,6 +478,7 @@ def test_memory_efficiency(art_warning):
     """Test that the preprocessor doesn't leak memory with larger inputs."""
     try:
         import gc
+
         import torch
 
         preprocessor = TotalVarMinPyTorch(prob=0.5, max_iter=2)

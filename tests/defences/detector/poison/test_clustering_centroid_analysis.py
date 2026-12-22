@@ -15,7 +15,6 @@
 # AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER LIABILITY, WHETHER IN AN ACTION OF CONTRACT,
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
-from __future__ import absolute_import, division, print_function, unicode_literals
 
 import json
 import logging
@@ -26,7 +25,7 @@ import numpy as np
 import pytest
 import tensorflow as tf
 from sklearn.base import ClusterMixin
-from tensorflow.keras import Model, Sequential, Input
+from tensorflow.keras import Input, Model, Sequential
 from tensorflow.keras.layers import Dense
 from tensorflow.keras.losses import CategoricalCrossentropy
 from tensorflow.keras.optimizers import Adam
@@ -113,12 +112,12 @@ class TestInitialization(CCAUDTestCaseBase):
     def is_valid_reducer(self, obj):
         """Check if an object is a valid reducer."""
         self.assertTrue(hasattr(obj, "fit_transform"))
-        self.assertTrue(callable(getattr(obj, "fit_transform")))
+        self.assertTrue(callable(obj.fit_transform))
 
     def is_valid_clusterer(self, obj):
         """Check if an object is a valid clusterer."""
         self.assertTrue(hasattr(obj, "fit_predict"))
-        self.assertTrue(callable(getattr(obj, "fit_predict")))
+        self.assertTrue(callable(obj.fit_predict))
 
     def test_get_benign_data_basic(self):
         """Test _get_benign_data with a simple example."""
@@ -1112,7 +1111,7 @@ class TestDetectPoison(unittest.TestCase):
             "_cluster_classes",  # Name of the method on the instance
             side_effect=lambda y, u, f, c: self._mock_cluster_classes(y, u, f, c, all_benign=True),
         ):
-            report, is_clean = defence.detect_poison()
+            _report, is_clean = defence.detect_poison()
 
         is_clean_np = np.array(is_clean, dtype=np.int_)
 

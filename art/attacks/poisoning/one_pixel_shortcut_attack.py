@@ -21,6 +21,8 @@ This module implements One Pixel Shortcut attacks on Deep Neural Networks.
 
 from __future__ import annotations
 
+from typing import ClassVar
+
 import numpy as np
 
 from art.attacks.attack import PoisoningAttackBlackBox
@@ -37,7 +39,7 @@ class OnePixelShortcutAttack(PoisoningAttackBlackBox):
     | Paper link: https://arxiv.org/abs/2205.12141
     """
 
-    attack_params: list = []  # No external parameters for this attack
+    attack_params: ClassVar[list] = []  # No external parameters for this attack
     _estimator_requirements: tuple = ()
 
     def __init__(self):

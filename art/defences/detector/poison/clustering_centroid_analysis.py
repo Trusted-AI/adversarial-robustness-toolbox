@@ -16,16 +16,12 @@
 # TORT OR OTHERWISE, ARISING FROM, OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 # SOFTWARE.
 from __future__ import (
-    absolute_import,
-    division,
-    print_function,
-    unicode_literals,
     annotations,
 )
 
 import logging
 import warnings
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, ClassVar
 
 import numpy as np
 
@@ -33,11 +29,12 @@ from art.defences.detector.poison.ground_truth_evaluator import GroundTruthEvalu
 from art.defences.detector.poison.poison_filtering_defence import PoisonFilteringDefence
 
 if TYPE_CHECKING:
+    import tensorflow as tf_types
+    from sklearn.base import ClusterMixin
     from tensorflow.keras import Model
     from umap import UMAP
-    from sklearn.base import ClusterMixin
+
     from art.utils import CLASSIFIER_TYPE
-    import tensorflow as tf_types
 else:
     UMAP = Any
     ClusterMixin = Any
@@ -45,6 +42,9 @@ else:
     Sequential = Any
     tf_types = Any
     ClassifierType = Any
+
+
+logger = logging.getLogger(__name__)
 
 
 def _encode_labels(y: np.ndarray) -> tuple[np.ndarray, set, np.ndarray, dict]:
@@ -74,7 +74,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
 
     """
 
-    defence_params = [
+    defence_params: ClassVar[list[str]] = [
         "classifier",
         "x_train",
         "y_train",
@@ -84,8 +84,8 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         "reducer",
         "clsuterer",
     ]
-    valid_clustering = ["DBSCAN"]
-    valid_reduce = ["UMAP"]
+    valid_clustering: ClassVar[list[str]] = ["DBSCAN"]
+    valid_reduce: ClassVar[list[str]] = ["UMAP"]
 
     def __init__(
         self,
@@ -127,7 +127,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             self._tf_runtime = tf_runtime
             self._KerasModel = Model
             self._KerasSequential = Sequential
-            self._tf_runtime.get_logger().setLevel(logging.WARN)
+            self._tf_runtime.get_logger().setLevel(logging.WARNING)
         except ImportError as e:
             raise ImportError("TensorFlow is required for ClusteringCentroidAnalysis. ") from e
 
@@ -152,7 +152,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             except ImportError as e:
                 raise ImportError("UMAP is required for default reducer in ClusteringCentroidAnalysis. ") from e
 
-        logging.info("Loading variables into CCA...")
+        logger.info("Loading variables into CCA...")
         super().__init__(classifier, x_train, y_train)
         self.benign_indices = benign_indices
         (
@@ -204,7 +204,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             # Handle case where output_shape[1:] might be an empty tuple if model outputs a scalar.
             # Unlikely for feature extractor, but good to be robust.
             if not self.feature_output_shape:
-                logging.warning("feature_representation_model.output_shape[1:] is empty. Attempting dummy inference.")
+                logger.warning("feature_representation_model.output_shape[1:] is empty. Attempting dummy inference.")
                 # Fallback to dummy inference if output_shape is unexpectedly empty
                 dummy_input_shape = (
                     1,
@@ -215,7 +215,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
                 self.feature_output_shape = dummy_features.shape[1:]
         else:
             # Fallback if output_shape attribute is not present or usable
-            logging.warning(
+            logger.warning(
                 "feature_representation_model.output_shape not directly available. "
                 "Performing dummy inference for shape."
             )
@@ -247,7 +247,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             reduce_retracing=True,
         )
 
-        logging.info("CCA object created successfully.")
+        logger.info("CCA object created successfully.")
 
     def _calculate_centroid_tf_unwrapped(self, features):
         return self._tf_runtime.reduce_mean(features, axis=0)
@@ -278,7 +278,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         :return: (cluster_labels, selected_indices) ndarrays of equal size with cluster labels and corresponding
             original indices.
         """
-        logging.info("Clustering class %s...", label)
+        logger.info("Clustering class %s...", label)
         selected_indices = np.where(y == label)[0]
         selected_features = features[selected_indices]
         cluster_labels = clusterer.fit_predict(selected_features)
@@ -333,12 +333,12 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         """
         # represents the number of clusters used up until now to differentiate clusters obtained in different
         # clustering runs by classes
-        logging.info("Clustering classes...")
+        logger.info("Clustering classes...")
         used_cluster_labels = 0
         cluster_class_mapping = {}
         class_cluster_labels = np.full(len(y_train), -1)
 
-        logging.debug("Unique classes are: %s", unique_classes)
+        logger.debug("Unique classes are: %s", unique_classes)
 
         for class_label in unique_classes:
             cluster_labels, selected_indices = self._class_clustering(y_train, features, class_label, clusterer)
@@ -374,7 +374,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             Should be a ReLu-activated layer as suggested in the paper.
         :return: (feature_representation_submodel, classifying_submodel)
         """
-        logging.info("Extracting submodels...")
+        logger.info("Extracting submodels...")
         keras_model: Model = self.classifier.model
 
         try:
@@ -513,7 +513,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         if total_elements == 0:
             return np.float64(0.0)
 
-        logging.debug(
+        logger.debug(
             "MR --> %s : %s / %s = %s",
             class_label,
             misclassified_elements,
@@ -550,7 +550,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         report["cluster_labels"] = self.get_clusters()
         report["cluster_data"] = {}
 
-        logging.info("Calculating real centroids...")
+        logger.info("Calculating real centroids...")
         real_centroids = {}
 
         # for each cluster found for each target class
@@ -561,17 +561,17 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             report["cluster_data"][label] = {}
             report["cluster_data"][label]["size"] = len(selected_elements)
 
-        logging.info("Calculating benign centroids...")
+        logger.info("Calculating benign centroids...")
         benign_centroids = {}
 
-        logging.info("Target classes are: %s", self.unique_classes)
+        logger.info("Target classes are: %s", self.unique_classes)
 
         # for each target class
         for class_label in self.unique_classes:
             benign_class_indices = np.intersect1d(self.benign_indices, np.where(self.y_train == class_label)[0])
             benign_centroids[class_label] = self._calculate_centroid(benign_class_indices, self.features)
 
-        logging.info("Calculating misclassification rates...")
+        logger.info("Calculating misclassification rates...")
         misclassification_rates = {}
 
         for cluster_label, centroid in real_centroids.items():
@@ -583,7 +583,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
             # with unique cluster labels for each cluster in each clustering run, the label
             # already maps to a target class
             misclassification_rates[cluster_label] = self._calculate_misclassification_rate(class_label, deviation)
-            logging.info(
+            logger.info(
                 "MR (k=%s, i=%s, |d|=%s) = %s",
                 cluster_label,
                 class_label,
@@ -591,21 +591,21 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
                 misclassification_rates[cluster_label],
             )
 
-            report["cluster_data"][cluster_label]["centroid_l2"] = np.linalg.norm(real_centroids[cluster_label])
+            report["cluster_data"][cluster_label]["centroid_l2"] = np.linalg.norm(centroid)
             report["cluster_data"][cluster_label]["deviation_l2"] = np.linalg.norm(deviation)
             report["cluster_data"][cluster_label]["class"] = class_label
             report["cluster_data"][cluster_label]["misclassification_rate"] = misclassification_rates[cluster_label]
 
-        logging.info("Evaluating cluster misclassification...")
+        logger.info("Evaluating cluster misclassification...")
         for cluster_label, mr in misclassification_rates.items():
             if mr >= 1 - self.misclassification_threshold:
                 cluster_indices = np.where(self.class_cluster_labels == cluster_label)[0]
                 self.is_clean_np[cluster_indices] = 0
-                logging.info(
+                logger.info(
                     "Cluster k=%s i=%s considered poison (%s >= %s)",
                     cluster_label,
                     self.cluster_class_mapping[cluster_label],
-                    misclassification_rates[cluster_label],
+                    mr,
                     1 - self.misclassification_threshold,
                 )
 
