@@ -87,8 +87,8 @@ class ThermometerEncoding(Preprocessor):
         :param y: Labels of the sample `x`. This function does not affect them in any way.
         :return: Encoded sample with shape `(batch_size, width, height, depth x num_space)`.
         """
-        # First normalize the input to be in [0, 1]:
-        np.clip(x, self.clip_values[0], self.clip_values[1], out=x)
+        # First normalize the input to be in [0, 1], without clipping the caller's array in place:
+        x = np.clip(x, self.clip_values[0], self.clip_values[1])
         x = (x - self.clip_values[0]) / (self.clip_values[1] - self.clip_values[0])
 
         # Now apply the encoding:
@@ -131,7 +131,9 @@ class ThermometerEncoding(Preprocessor):
             grad = np.transpose(grad, (0,) + tuple(range(2, len(x.shape))) + (1,))
 
         thermometer_grad = np.zeros(x.shape[:-1] + (x.shape[-1] * self.num_space,))
-        mask = np.array([x > k / self.num_space for k in range(self.num_space)])
+        # The thresholds k / num_space apply to the input normalised to [0, 1], as in `__call__`.
+        x_normalized = (x - self.clip_values[0]) / (self.clip_values[1] - self.clip_values[0])
+        mask = np.array([x_normalized > k / self.num_space for k in range(self.num_space)])
         mask = np.moveaxis(mask, 0, -1)
         mask = mask.reshape(thermometer_grad.shape)
         thermometer_grad[mask] = 1

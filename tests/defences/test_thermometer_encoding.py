@@ -114,6 +114,25 @@ class TestThermometerEncoding(unittest.TestCase):
         self.assertEqual(estimated_grads_cf.shape, x_cf.shape)
         self.assertTrue((estimated_grads == np.transpose(estimated_grads_cf, (0, 2, 3, 1))).all())
 
+    def test_estimate_gradient_scaled_clip_values(self):
+        # The same encoding on inputs in [0, 255] has the gradient of the one on [0, 1], divided by 255.
+        num_space = 5
+        x = np.random.uniform(size=(5, 28, 28, 1))
+        grad = np.random.uniform(size=(5, 28, 28, num_space))
+        estimated_grads = ThermometerEncoding(clip_values=(0, 1), num_space=num_space).estimate_gradient(x, grad)
+        estimated_grads_scaled = ThermometerEncoding(clip_values=(0, 255), num_space=num_space).estimate_gradient(
+            x * 255, grad
+        )
+        np.testing.assert_allclose(estimated_grads_scaled, estimated_grads / 255)
+
+    def test_out_of_range_input_not_modified(self):
+        x = np.array([[[[1.5, -0.2, 0.3]]]])
+        x_original = x.copy()
+        encoder = ThermometerEncoding(clip_values=(0, 1), num_space=4)
+        x_encoded, _ = encoder(x)
+        np.testing.assert_array_equal(x, x_original)
+        np.testing.assert_array_equal(x_encoded, encoder(np.clip(x, 0, 1))[0])
+
     def test_feature_vectors(self):
         x = np.random.rand(10, 4)
         x_original = x.copy()
