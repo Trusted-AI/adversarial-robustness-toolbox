@@ -79,9 +79,7 @@ class TotalVarMinPyTorch(PreprocessorPyTorch):
         self.verbose = verbose
         self._check_params()
 
-    def forward(
-        self, x: torch.Tensor, y: torch.Tensor | None = None
-    ) -> tuple[torch.Tensor, torch.Tensor | None]:
+    def forward(self, x: torch.Tensor, y: torch.Tensor | None = None) -> tuple[torch.Tensor, torch.Tensor | None]:
         """
         Apply total variance minimization to sample `x`.
 

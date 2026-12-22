@@ -34,7 +34,7 @@ if TYPE_CHECKING:
     from tensorflow.keras import Model
     from umap import UMAP
 
-    from art.utils import CLASSIFIER_TYPE
+    from art.estimator_utils import CLASSIFIER_TYPE
 else:
     UMAP = Any
     ClusterMixin = Any
@@ -527,7 +527,7 @@ class ClusteringCentroidAnalysisTensorFlowV2(PoisonFilteringDefence):
         # Saves important information about the algorithm execution for further analysis
         report: dict[str, Any] = {}
 
-        self.is_clean_np = np.ones(len(self.y_train))
+        self.is_clean_np = np.ones(len(self.y_train), dtype=int)
 
         self.features = self._feature_extraction(self.x_train_dataset, self.feature_representation_model)
 

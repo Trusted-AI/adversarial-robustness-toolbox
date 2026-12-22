@@ -102,7 +102,7 @@ class OnePixelShortcutAttack(PoisoningAttackBlackBox):
         labels = labels.astype(int)
 
         # Initialize output poisoned data array
-        x_poison = x_orig.copy()
+        x_poison: np.ndarray = x_orig.copy()
 
         # Compute optimal pixel for each class
         classes = np.unique(labels)
