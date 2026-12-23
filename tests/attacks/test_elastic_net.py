@@ -290,7 +290,7 @@ class TestElasticNet(TestBase):
         krc = get_image_classifier_kr()
 
         # First attack
-        ead = ElasticNet(classifier=krc, targeted=True, max_iter=2, verbose=False)
+        ead = ElasticNet(classifier=krc, targeted=True, max_iter=2, batch_size=10, verbose=False)
         y_target = to_categorical(np.asarray([6, 6, 7, 4, 9, 7, 9, 0, 1, 0]), nb_classes=10)
         x_test_adv = ead.generate(self.x_test_mnist, y=y_target)
         expected_x_test_adv = np.asarray(
@@ -336,7 +336,7 @@ class TestElasticNet(TestBase):
         self.assertTrue((target == y_pred_adv).any())
 
         # Second attack
-        ead = ElasticNet(classifier=krc, targeted=False, max_iter=2, verbose=False)
+        ead = ElasticNet(classifier=krc, targeted=False, max_iter=2, batch_size=10, verbose=False)
         y_target = to_categorical(np.asarray([9, 5, 6, 7, 1, 6, 1, 5, 8, 5]), nb_classes=10)
         x_test_adv = ead.generate(self.x_test_mnist, y=y_target)
         self.assertLessEqual(np.amax(x_test_adv), 1.0)
@@ -426,7 +426,7 @@ class TestElasticNet(TestBase):
 
     def test_8_keras_iris_clipped(self):
         classifier = get_tabular_classifier_kr()
-        attack = ElasticNet(classifier, targeted=False, max_iter=10, verbose=False)
+        attack = ElasticNet(classifier, targeted=False, max_iter=10, batch_size=len(self.x_test_iris), verbose=False)
         x_test_adv = attack.generate(self.x_test_iris)
         expected_x_test_adv = np.asarray([0.8670352, 0.4624909, 0.6453267, 0.23096858])
         np.testing.assert_array_almost_equal(x_test_adv[0, :], expected_x_test_adv, decimal=6)
@@ -495,7 +495,7 @@ class TestElasticNet(TestBase):
 
         # Recreate a classifier without clip values
         classifier = KerasClassifier(model=classifier._model, use_logits=False, channels_first=True)
-        attack = ElasticNet(classifier, targeted=False, max_iter=10, verbose=False)
+        attack = ElasticNet(classifier, targeted=False, max_iter=10, batch_size=len(self.x_test_iris), verbose=False)
         x_test_adv = attack.generate(self.x_test_iris)
         expected_x_test_adv = np.asarray([0.8670352, 0.4624909, 0.6453267, 0.23096858])
         np.testing.assert_array_almost_equal(x_test_adv[0, :], expected_x_test_adv, decimal=6)
@@ -561,7 +561,7 @@ class TestElasticNet(TestBase):
         classifier, sess = get_tabular_classifier_tf()
 
         # Test untargeted attack
-        attack = ElasticNet(classifier, targeted=False, max_iter=10, verbose=False)
+        attack = ElasticNet(classifier, targeted=False, max_iter=10, batch_size=len(self.x_test_iris), verbose=False)
         x_test_adv = attack.generate(self.x_test_iris)
         expected_x_test_adv = np.asarray([0.84810126, 0.43320203, 0.70404345, 0.29160658])
         np.testing.assert_array_almost_equal(x_test_adv[0, :], expected_x_test_adv, decimal=6)
@@ -626,7 +626,7 @@ class TestElasticNet(TestBase):
 
         # Test targeted attack
         targets = random_targets(self.y_test_iris, nb_classes=3)
-        attack = ElasticNet(classifier, targeted=True, max_iter=10, verbose=False)
+        attack = ElasticNet(classifier, targeted=True, max_iter=10, batch_size=len(self.x_test_iris), verbose=False)
         x_test_adv = attack.generate(self.x_test_iris, y=targets)
         expected_x_test_adv = np.asarray([0.88713187, 0.5239736, 0.49900988, 0.05677444])
         np.testing.assert_array_almost_equal(x_test_adv[0, :], expected_x_test_adv, decimal=6)

@@ -35,5 +35,6 @@ from art.attacks.poisoning.hidden_trigger_backdoor.hidden_trigger_backdoor_keras
 from art.attacks.poisoning.hidden_trigger_backdoor.hidden_trigger_backdoor_pytorch import (
     HiddenTriggerBackdoorPyTorch,
 )
+from art.attacks.poisoning.one_pixel_shortcut_attack import OnePixelShortcutAttack
 from art.attacks.poisoning.poisoning_attack_svm import PoisoningAttackSVM
 from art.attacks.poisoning.sleeper_agent_attack import SleeperAgentAttack
