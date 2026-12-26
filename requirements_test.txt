@@ -4,7 +4,7 @@
 # base
 
 numpy==2.3.3
-scipy==1.16.2
+scipy==1.18.1
 matplotlib==3.11.2
 scikit-learn==1.9.1
 six==1.17.0
