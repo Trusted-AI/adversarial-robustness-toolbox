@@ -146,7 +146,7 @@ class CIFAR10_dataset(Dataset):
 
 
 # Step 1: Load the CIFAR10 dataset
-(x_train, y_train), (x_test, y_test), min_pixel_value, max_pixel_value = load_cifar10()
+(x_train, y_train), (x_test, y_test), min_pixel_value, _unused_max_pixel_value = load_cifar10()
 
 cifar_mu = np.ones((3, 32, 32))
 cifar_mu[0, :, :] = 0.4914

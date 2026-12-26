@@ -4,7 +4,7 @@
 # base
 
 numpy==2.5.5
-scipy==1.16.2
+scipy==1.18.1
 matplotlib==3.11.2
 scikit-learn==1.9.1
 six==1.17.0
@@ -21,7 +21,7 @@ numba~=0.68.1
 opencv-python
 sortedcontainers==2.4.0
 h5py==3.14.0
-multiprocess>=0.70.12
+multiprocess>=0.70.19
 
 # frameworks
 
@@ -31,11 +31,11 @@ keras==3.15.1
 # PyTorch
 torch==2.13.0+cpu
 torchvision==0.28.0+cpu
-torchaudio==2.11.0+cpu
+torchaudio==2.11.1+cpu
 
 # PyTorch image transformers
-timm==1.0.19
-huggingface_hub==0.34.6
+timm==1.0.31
+huggingface_hub==2.4.0
 
 # YOLO dependencies
 ultralytics==8.4.194
@@ -48,7 +48,7 @@ xgboost==3.0.5
 kornia~=0.9.0
 tensorboardX==2.6.4
 lief==1.0.0
-jax[cpu]==0.7.2
+jax[cpu]==0.12.1
 
 # tests and style checking
 pytest~=8.4.2
@@ -58,14 +58,14 @@ pylint==4.0.9
 mypy==2.4.1
 pycodestyle==2.14.0
 black==26.10.1
-ruff==0.17.4
-types-six==1.17.0.20250515
+ruff==0.17.8
+types-six==1.17.0.20261008
 types-PyYAML==6.0.12.20261030
 types-setuptools==80.9.0.20250822
 typing_extensions>=4.0
 
 # other
-requests~=2.32.5
+requests~=2.34.2
 
 # ART
 -e .

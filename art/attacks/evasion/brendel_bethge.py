@@ -54,7 +54,7 @@ from typing import TYPE_CHECKING, Any
 import numpy as np
 from numba.experimental import jitclass
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.attacks.attack import EvasionAttack
 from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
@@ -65,7 +65,7 @@ from art.utils import (
 )
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
 
 EPS = 1e-10
 
@@ -259,8 +259,8 @@ class BFGSB:  # pragma: no cover
                 else:
                     if dk * alpha < temp2:
                         temp1 = temp2 / dk
-                    else:
-                        temp2 = u[i] - x_cp[i]
+                    # else:
+                    #     temp2 = u[i] - x_cp[i]
             else:
                 temp2 = u[i] - x_cp[i]
                 if temp1 <= 0:

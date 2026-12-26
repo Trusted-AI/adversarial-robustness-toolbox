@@ -40,7 +40,7 @@ from art.config import ART_NUMPY_DTYPE
 from art.utils import random_sphere
 
 if TYPE_CHECKING:
-    from art.utils import (
+    from art.estimator_utils import (
         CLASSIFIER_CLASS_LOSS_GRADIENTS_TYPE,
         CLASSIFIER_LOSS_GRADIENTS_TYPE,
         CLASSIFIER_TYPE,
@@ -189,44 +189,6 @@ def empirical_robustness(
     perts_norm = perts_norm[idxs]
 
     return np.mean(perts_norm / la.norm(x[idxs].reshape(np.sum(idxs), -1), ord=norm_type, axis=1))
-
-
-# def nearest_neighbour_dist(classifier, x, x_ref, attack_name, attack_params=None):
-#     """
-#     Compute the (average) nearest neighbour distance between the sets `x` and `x_train`: for each point in `x`,
-#     measure the Euclidean distance to its closest point in `x_train`, then average over all points.
-#
-#     :param classifier: A trained model
-#     :type classifier: :class:`.Classifier`
-#     :param x: Data sample of shape that can be fed into `classifier`
-#     :type x: `np.ndarray`
-#     :param x_ref: Reference data sample to be considered as neighbors
-#     :type x_ref: `np.ndarray`
-#     :param attack_name: adversarial attack name
-#     :type attack_name: `str`
-#     :param attack_params: Parameters specific to the adversarial attack
-#     :type attack_params: `dict`
-#     :return: The average nearest neighbors distance
-#     :rtype: `float`
-#     """
-#     # Craft the adversarial examples
-#     crafter = get_crafter(classifier, attack_name, attack_params)
-#     adv_x = crafter.generate(x, minimal=True)
-#
-#     # Predict the labels for adversarial examples
-#     y = classifier.predict(x)
-#     y_pred = classifier.predict(adv_x)
-#
-#     adv_x_ = adv_x.reshape(adv_x.shape[0], np.prod(adv_x.shape[1:]))
-#     x_ = x_ref.reshape(x_ref.shape[0], np.prod(x_ref.shape[1:]))
-#     dists = la.norm(adv_x_ - x_, axis=1)
-#
-#     # TODO check if following computation is correct ?
-#     dists = np.min(dists, axis=1) / la.norm(x.reshape(x.shape[0], -1), ord=2, axis=1)
-#     idxs = (np.argmax(y_pred, axis=1) != np.argmax(y, axis=1))
-#     avg_nn_dist = np.mean(dists[idxs])
-#
-#     return avg_nn_dist
 
 
 def loss_sensitivity(classifier: CLASSIFIER_LOSS_GRADIENTS_TYPE, x: np.ndarray, y: np.ndarray) -> np.ndarray:

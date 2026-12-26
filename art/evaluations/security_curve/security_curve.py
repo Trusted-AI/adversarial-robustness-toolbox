@@ -33,7 +33,7 @@ from art.attacks.evasion.projected_gradient_descent.projected_gradient_descent i
 from art.evaluations.evaluation import Evaluation
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
 
 
 class SecurityCurve(Evaluation):

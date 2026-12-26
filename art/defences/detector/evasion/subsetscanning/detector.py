@@ -22,7 +22,6 @@ This module implements the fast generalized subset scan based detector.
 from __future__ import annotations
 
 import logging
-import sys
 from typing import TYPE_CHECKING, ClassVar, Literal
 
 import numpy as np
@@ -36,7 +35,7 @@ from art.defences.detector.evasion.subsetscanning.scoring_functions import (
 )
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 

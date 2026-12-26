@@ -33,8 +33,10 @@ if TYPE_CHECKING:
     from art.data_generators import DataGenerator
     from art.defences.postprocessor import Postprocessor
     from art.defences.preprocessor import Preprocessor
+    from art.estimators.classification.keras import KerasClassifier
+    from art.estimators.classification.pytorch import PyTorchClassifier
+    from art.estimators.classification.tensorflow import TensorFlowV2Classifier
     from art.utils import (
-        CLASSIFIER_NEURALNETWORK_TYPE,
         CLIP_VALUES_TYPE,
         PREPROCESSING_TYPE,
     )
@@ -55,7 +57,7 @@ class EnsembleClassifier(ClassifierNeuralNetwork):
 
     def __init__(
         self,
-        classifiers: list[CLASSIFIER_NEURALNETWORK_TYPE],
+        classifiers: list[ClassifierNeuralNetwork | KerasClassifier | PyTorchClassifier | TensorFlowV2Classifier],
         classifier_weights: list | np.ndarray | None = None,
         channels_first: bool = False,
         clip_values: CLIP_VALUES_TYPE | None = None,

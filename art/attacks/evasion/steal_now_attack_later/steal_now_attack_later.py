@@ -27,7 +27,7 @@ Black-box Adversarial Attacks
 import logging
 import random
 from collections.abc import Callable
-from typing import TYPE_CHECKING, Optional
+from typing import TYPE_CHECKING
 
 import numpy as np
 
@@ -39,7 +39,7 @@ if TYPE_CHECKING:
     # pylint: disable=C0412
     import torch
 
-    from art.utils import PYTORCH_OBJECT_DETECTOR_TYPE
+    from art.estimator_utils import PYTORCH_OBJECT_DETECTOR_TYPE
 
 logger = logging.getLogger(__name__)
 

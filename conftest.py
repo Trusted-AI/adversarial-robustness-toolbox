@@ -21,8 +21,7 @@ import logging
 import os
 import shutil
 import tempfile
-from typing import Dict, List, TYPE_CHECKING, Union
-import warnings
+from typing import Dict, List, Union
 
 import numpy as np
 import pytest
@@ -56,9 +55,6 @@ from tests.utils import (
     load_dataset,
     master_seed,
 )
-
-if TYPE_CHECKING:
-    import torch
 
 logger = logging.getLogger(__name__)
 
@@ -572,9 +568,8 @@ def create_test_image(create_test_dir):
     result = requests.get(url, stream=True)
     if result.status_code == 200:
         image = result.raw.read()
-        f = open(os.path.join(test_dir, "test.jpg"), "wb")
-        f.write(image)
-        f.close()
+        with open(os.path.join(test_dir, "test.jpg"), "wb") as f:
+            f.write(image)
 
     yield os.path.join(test_dir, "test.jpg")
 
@@ -596,9 +591,6 @@ def framework(request):
                 ml_framework, " ".join(art_supported_frameworks)
             )
         )
-    # if utils_test.is_valid_framework(framework):
-    #     raise Exception("The framework specified was incorrect. Valid options available
-    #     are {0}".format(art_supported_frameworks))
     return ml_framework
 
 

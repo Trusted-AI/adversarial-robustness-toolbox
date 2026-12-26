@@ -38,7 +38,7 @@ from art.preprocessing.standardisation_mean_std.pytorch import (
 
 if TYPE_CHECKING:
 
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -134,14 +134,14 @@ class SleeperAgentAttack(GradientMatchingAttack):
         self.initial_epoch = 0
         self.retrain_batch_size = retrain_batch_size
 
-    def poison(  # type: ignore
+    def poison(
         self,
         x_trigger: np.ndarray,
         y_trigger: np.ndarray,
-        x_train: np.ndarray,
-        y_train: np.ndarray,
-        x_test: np.ndarray,
-        y_test: np.ndarray,
+        x_train: np.ndarray | None = None,
+        y_train: np.ndarray | None = None,
+        x_test: np.ndarray | None = None,
+        y_test: np.ndarray | None = None,
     ) -> tuple[np.ndarray, np.ndarray]:
         """
         Optimizes a portion of poisoned samples from x_train to make a model classify x_target
@@ -155,6 +155,9 @@ class SleeperAgentAttack(GradientMatchingAttack):
                  Here, x_train are the samples selected from target class
                  in training data.
         """
+        if x_train is None or y_train is None or x_test is None or y_test is None:
+            raise ValueError("x_train, y_train, x_test and y_test must be provided for SleeperAgentAttack.poison.")
+
         # Apply Normalisation
         x_train = np.copy(x_train)
         if isinstance(self.substitute_classifier.preprocessing, StandardisationMeanStdPyTorch):

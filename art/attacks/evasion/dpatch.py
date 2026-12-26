@@ -31,13 +31,13 @@ from typing import TYPE_CHECKING
 import numpy as np
 from tqdm.auto import trange
 
-from art import config
+import art.config as config  # noqa: PLR0402
 from art.attacks.attack import EvasionAttack
 from art.estimators.estimator import BaseEstimator, LossGradientsMixin
 from art.estimators.object_detection.object_detector import ObjectDetectorMixin
 
 if TYPE_CHECKING:
-    from art.utils import OBJECT_DETECTOR_TYPE
+    from art.estimator_utils import OBJECT_DETECTOR_TYPE
 
 logger = logging.getLogger(__name__)
 

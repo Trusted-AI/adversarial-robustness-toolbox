@@ -51,14 +51,12 @@ from typing import TYPE_CHECKING
 
 import numpy as np
 
-from art.estimators.classification import ClassifierMixin
-from art.estimators.estimator import BaseEstimator
 from art.utils import get_labels_np_array
 
 if TYPE_CHECKING:
     import torch
 
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 
 def dist2pixels(dist: float, width: float, obj_width: float = 30) -> float:

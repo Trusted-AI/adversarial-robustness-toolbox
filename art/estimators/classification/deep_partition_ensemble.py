@@ -34,8 +34,8 @@ from art.estimators.classification.ensemble import EnsembleClassifier
 if TYPE_CHECKING:
     from art.defences.postprocessor import Postprocessor
     from art.defences.preprocessor import Preprocessor
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
     from art.utils import (
-        CLASSIFIER_NEURALNETWORK_TYPE,
         CLIP_VALUES_TYPE,
         PREPROCESSING_TYPE,
     )

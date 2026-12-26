@@ -32,7 +32,6 @@ from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 import scipy
-from packaging.version import parse
 from scipy._lib._util import check_random_state
 from scipy.optimize import OptimizeResult, minimize
 from six import string_types
@@ -50,7 +49,7 @@ except ImportError:
     from scipy.optimize.optimize import _status_message
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -283,12 +282,12 @@ class PixelThreshold(EvasionAttack):
             predictions = self.estimator.predict(adv)[:, target_class]
             return predictions if not self.targeted else 1 - predictions
 
-        def callback_fn(x, convergence=None):  # pylint: disable=inconsistent-return-statements,unused-argument
+        def callback_fn(x, convergence=None):  # pylint: disable=unused-argument
             if self.es == 0:
                 if self._attack_success(x.result[0], image, target_class):
                     raise CMAEarlyStoppingException("Attack Completed :) Earlier than expected")
-            else:
-                return self._attack_success(x, image, target_class)
+                return False
+            return self._attack_success(x, image, target_class)
 
         if self.es == 0:
             from cma import CMAOptions
@@ -1403,7 +1402,7 @@ class DifferentialEvolutionSolver:  # pragma: no cover
         for index in np.where((trial < 0) | (trial > 1))[0]:
             trial[index] = self.random_number_generator.rand()
 
-    def _mutate(self, candidate):  # pylint: disable=inconsistent-return-statements
+    def _mutate(self, candidate):
         """
         create a trial vector based on a mutation strategy
         """
@@ -1437,6 +1436,8 @@ class DifferentialEvolutionSolver:  # pragma: no cover
                 i += 1
 
             return trial
+
+        return trial
 
     def _best1(self, samples):
         """

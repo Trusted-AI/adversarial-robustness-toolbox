@@ -46,7 +46,7 @@ This module implements the 'Rescaling-ACG' attack.
 import abc
 import logging
 import math
-from typing import TYPE_CHECKING, ClassVar, Optional, Union
+from typing import TYPE_CHECKING, ClassVar
 
 import numpy as np
 from tqdm.auto import trange
@@ -64,7 +64,7 @@ from art.utils import (
 )
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
+    from art.estimator_utils import CLASSIFIER_LOSS_GRADIENTS_TYPE
 
 logger = logging.getLogger(__name__)
 
@@ -476,13 +476,13 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                     ART_NUMPY_DTYPE
                 )
                 self.count_condition_1 = np.zeros(shape=(_batch_size,))
-                gradk_1 = np.zeros_like(x_k)
-                cgradk_1 = np.zeros_like(x_k)
-                cgradk = np.zeros_like(x_k)
-                gradk_1_best = np.zeros_like(x_k)
-                cgradk_1_best = np.zeros_like(x_k)
-                gradk_1_tmp = np.zeros_like(x_k)
-                cgradk_1_tmp = np.zeros_like(x_k)
+                # Placeholders; both are overwritten with the actual gradients at k_iter == 0
+                gradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                cgradk_1: np.ndarray = np.zeros_like(x_k, dtype=ART_NUMPY_DTYPE)
+                gradk_1_best: np.ndarray
+                cgradk_1_best: np.ndarray
+                gradk_1_tmp: np.ndarray
+                cgradk_1_tmp: np.ndarray
 
                 for k_iter in trange(self.max_iter, desc="ReACG - iteration", leave=False, disable=not self.verbose):
 
@@ -510,9 +510,7 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                         cgradk = grad + beta * cgradk_1
 
                     # Apply norm bound
-                    if self.norm in [np.inf, "inf"]:
-                        grad = np.sign(cgradk)
-                    elif self.norm == 1:
+                    if self.norm == 1:
                         ind = tuple(range(1, len(x_k.shape)))
                         cgradk = cgradk / (np.sum(np.abs(cgradk), axis=ind, keepdims=True) + tol)
                     elif self.norm == 2:
@@ -520,7 +518,10 @@ class RescalingAutoConjugateGradient(EvasionAttack):
                         cgradk = cgradk / (np.sqrt(np.sum(np.square(cgradk), axis=ind, keepdims=True)) + tol)
                     assert x_k.shape == cgradk.shape
 
-                    perturbation = cgradk
+                    if self.norm in [np.inf, "inf"]:
+                        perturbation = np.sign(cgradk)
+                    else:
+                        perturbation = cgradk
 
                     if mask is not None:
                         perturbation = perturbation * (mask.astype(ART_NUMPY_DTYPE))

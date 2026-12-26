@@ -26,7 +26,6 @@ from __future__ import annotations
 
 import logging
 import random
-import sys
 from typing import TYPE_CHECKING, Any, TypedDict
 
 import numpy as np
@@ -40,7 +39,7 @@ from art.defences.trainer.trainer import Trainer
 from art.utils import check_and_transform_label_format
 
 if TYPE_CHECKING:
-    from art.utils import IBP_CERTIFIER_TYPE
+    from art.estimator_utils import IBP_CERTIFIER_TYPE
 
     # if we use python 3.8 or higher use the more informative TypedDict for type hinting
     class PGDParamDict(TypedDict):

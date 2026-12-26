@@ -20,7 +20,6 @@ import logging
 import unittest
 
 import numpy as np
-import tensorflow as tf
 import torch.nn.functional as f
 from torch import nn, optim
 
@@ -103,18 +102,6 @@ class TestMetrics(unittest.TestCase):
 
         sensitivity = loss_sensitivity(classifier, x_train, y_train)
         self.assertGreaterEqual(sensitivity, 0)
-
-    # def testNearestNeighborDist(self):
-    #     # Get MNIST
-    #     (x_train, y_train), (_, _), _, _ = load_mnist()
-    #     x_train, y_train = x_train[:NB_TRAIN], y_train[:NB_TRAIN]
-    #
-    #     # Get classifier.
-    #     classifier = self._cnn_mnist_k([28, 28, 1])
-    #     classifier.fit(x_train, y_train, batch_size=BATCH_SIZE, nb_epochs=2)
-    #
-    #     dist = nearest_neighbour_dist(classifier, x_train, x_train, str('fgsm'))
-    #     self.assertGreaterEqual(dist, 0)
 
     @staticmethod
     def _cnn_mnist_k(input_shape):

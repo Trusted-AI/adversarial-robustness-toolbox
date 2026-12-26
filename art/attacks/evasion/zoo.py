@@ -34,16 +34,13 @@ from tqdm.auto import trange
 
 from art.attacks.attack import EvasionAttack
 from art.config import ART_NUMPY_DTYPE
+from art.estimator_utils import compute_success
 from art.estimators.classification.classifier import ClassifierMixin
 from art.estimators.estimator import BaseEstimator
-from art.utils import (
-    check_and_transform_label_format,
-    compute_success,
-    get_labels_np_array,
-)
+from art.utils import check_and_transform_label_format, get_labels_np_array
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_TYPE
+    from art.estimator_utils import CLASSIFIER_TYPE
 
 logger = logging.getLogger(__name__)
 

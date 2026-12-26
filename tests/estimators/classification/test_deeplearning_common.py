@@ -420,7 +420,7 @@ def test_class_gradient(
         classifier, _ = image_dl_estimator(from_logits=True)
 
         (
-            _grad_1_all_labels,
+            grad_1_all_labels,
             grad_2_all_labels,
             grad_1_label5,
             grad_2_label5,
@@ -446,13 +446,13 @@ def test_class_gradient(
 
         def get_gradient3_column(gradients):
             if mnist_shape[0] == 1:
-                return gradients[0, 0, 0, 14, :]  # expected_gradients_1_label5
+                return gradients[0, 0, 0, 14, :]  # expected_gradients_1_label5 / expected_gradients_1_labelArray
             else:
                 return gradients[0, 0, 14, :, 0]
 
         def get_gradient4_column(gradients):
             if mnist_shape[0] == 1:
-                return gradients[0, 0, 0, :, 14]  # expected_gradients_2_all_labels
+                return gradients[0, 0, 0, :, 14]  # expected_gradients_2_label5 / expected_gradients_2_labelArray
             else:
                 return gradients[0, 0, :, 14, 0]
 
@@ -464,6 +464,13 @@ def test_class_gradient(
             10,
         ) + mnist_shape
         assert gradients.shape == new_shape
+
+        sub_gradients1 = get_gradient1_column(gradients)
+        np.testing.assert_array_almost_equal(
+            sub_gradients1,
+            grad_1_all_labels[0],
+            decimal=4,
+        )
 
         sub_gradients2 = get_gradient2_column(gradients)
         np.testing.assert_array_almost_equal(

@@ -32,16 +32,13 @@ from tqdm.auto import trange
 
 from art.attacks.attack import EvasionAttack
 from art.config import ART_NUMPY_DTYPE
+from art.estimator_utils import compute_success_array
 from art.estimators.classification.classifier import ClassGradientsMixin
 from art.estimators.estimator import BaseEstimator, NeuralNetworkMixin
-from art.utils import (
-    check_and_transform_label_format,
-    compute_success_array,
-    get_labels_np_array,
-)
+from art.utils import check_and_transform_label_format, get_labels_np_array
 
 if TYPE_CHECKING:
-    from art.utils import CLASSIFIER_NEURALNETWORK_TYPE
+    from art.estimator_utils import CLASSIFIER_NEURALNETWORK_TYPE
 
 logger = logging.getLogger(__name__)
 

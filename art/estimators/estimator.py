@@ -32,8 +32,7 @@ if TYPE_CHECKING:
     from art.data_generators import DataGenerator
     from art.defences.postprocessor.postprocessor import Postprocessor
     from art.defences.preprocessor.preprocessor import Preprocessor
-    from art.metrics.verification_decisions_trees import Tree
-    from art.utils import CLIP_VALUES_TYPE, ESTIMATOR_TYPE, PREPROCESSING_TYPE
+    from art.utils import CLIP_VALUES_TYPE, PREPROCESSING_TYPE
 
 
 class BaseEstimator(ABC):
@@ -188,7 +187,7 @@ class BaseEstimator(ABC):
             params[key] = getattr(self, key)
         return params
 
-    def clone_for_refitting(self) -> ESTIMATOR_TYPE:
+    def clone_for_refitting(self) -> BaseEstimator:
         """
         Clone estimator for refitting.
         """
@@ -536,7 +535,7 @@ class DecisionTreeMixin(ABC):
     """
 
     @abstractmethod
-    def get_trees(self) -> list[Tree]:
+    def get_trees(self) -> list[Any]:
         """
         Get the decision trees.
 

@@ -59,14 +59,10 @@ from art.attacks.evasion.graphite.utils import (
     transform_wb,
 )
 from art.config import ART_NUMPY_DTYPE
+from art.estimator_utils import compute_success
 from art.estimators.classification import ClassifierMixin
 from art.estimators.estimator import BaseEstimator
-from art.utils import (
-    check_and_transform_label_format,
-    compute_success,
-    is_probability,
-    to_categorical,
-)
+from art.utils import check_and_transform_label_format, is_probability, to_categorical
 
 if TYPE_CHECKING:
     import torch

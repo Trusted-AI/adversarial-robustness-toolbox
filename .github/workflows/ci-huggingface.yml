@@ -35,7 +35,7 @@ jobs:
             python: '3.12'
             torch: 2.13.0
             torchvision: 0.28.0
-            torchaudio: 2.11.0
+            torchaudio: 2.11.1
             transformers: 4.45.2
 
     name: ${{ matrix.name }}
@@ -110,3 +110,4 @@ jobs:
         with:
           token: ${{ secrets.CODECOV_TOKEN }}
           fail_ci_if_error: true
+          use_pypi: true
