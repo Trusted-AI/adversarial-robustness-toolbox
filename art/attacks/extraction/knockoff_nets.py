@@ -391,12 +391,13 @@ class KnockoffNets(ExtractionAttack):
         self.reward_var = self.reward_var + (1.0 / n) * ((reward - self.reward_avg) ** 2 - self.reward_var)
 
         # Normalize rewards
+        normalized_reward: np.ndarray | list[float]
         if n > 1:
-            reward = (reward - self.reward_avg) / np.sqrt(self.reward_var)
+            normalized_reward = (reward - self.reward_avg) / np.sqrt(self.reward_var)
         else:
-            reward = [max(min(r, 1), 0) for r in reward]
+            normalized_reward = [max(min(r, 1), 0) for r in reward]
 
-        return float(np.mean(reward))
+        return float(np.mean(normalized_reward))
 
     def _check_params(self) -> None:
         if not isinstance(self.batch_size_fit, int) or self.batch_size_fit <= 0:

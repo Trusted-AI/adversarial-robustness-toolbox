@@ -82,7 +82,7 @@ class EoTZoomBlurPyTorch(EoTPyTorch):
         nb_zooms = 10
         x_blur = torch.zeros_like(x)
         max_zoom_i = np.random.uniform(low=self.zoom_range[0], high=self.zoom_range[1])
-        zooms = np.arange(start=1.0, stop=max_zoom_i, step=(max_zoom_i - 1.0) / nb_zooms)
+        zooms = np.arange(1.0, max_zoom_i, (max_zoom_i - 1.0) / nb_zooms)
 
         height = x.shape[1]
         width = x.shape[2]
