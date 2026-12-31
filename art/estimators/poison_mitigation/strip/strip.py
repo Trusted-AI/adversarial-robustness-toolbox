@@ -89,8 +89,8 @@ class STRIPMixin(AbstainPredictorMixin):
             # Predict on the perturbed images
             perturbed_predictions = self.predict_fn(perturbed_images)
 
-            # Calculate normalized entropy
-            normalized_entropy = np.sum(entropy(perturbed_predictions, base=2, axis=0)) / float(self.num_samples)
+            # Calculate normalized entropy: average over the perturbed images of the entropy over the classes
+            normalized_entropy = np.sum(entropy(perturbed_predictions, base=2, axis=1)) / float(self.num_samples)
 
             # Abstain if entropy is below threshold
             if normalized_entropy <= self.entropy_threshold:
@@ -114,7 +114,7 @@ class STRIPMixin(AbstainPredictorMixin):
             selected_indices = np.random.choice(np.arange(len(x_val)), self.num_samples)
             perturbed_images = np.array([combine_images(img, x_val[idx]) for idx in selected_indices])
             perturbed_predictions = self.predict_fn(perturbed_images)
-            normalized_entropy = np.sum(entropy(perturbed_predictions, base=2, axis=0)) / float(self.num_samples)
+            normalized_entropy = np.sum(entropy(perturbed_predictions, base=2, axis=1)) / float(self.num_samples)
             entropies.append(normalized_entropy)
 
         mean_entropy, std_entropy = norm.fit(entropies)
