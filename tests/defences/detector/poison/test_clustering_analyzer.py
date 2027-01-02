@@ -211,6 +211,30 @@ class TestActivationDefence(unittest.TestCase):
         self.assertEqual(assigned_clean_by_class[2][4], poison)
         self.assertEqual(sum(assigned_clean_by_class[3]), len(assigned_clean_by_class[3]))
 
+    def test_silhouette_analyzer_labels(self):
+        rng = np.random.default_rng(0)
+        # (size of the smaller cluster out of 100, whether it is small enough to be suspicious)
+        for minority, suspicious in [(10, True), (45, False)]:
+            for minority_id in [0, 1]:
+                with self.subTest(minority=minority, minority_id=minority_id):
+                    clusters = np.full(100, 1 - minority_id)
+                    clusters[:minority] = minority_id
+                    activations = rng.normal(0, 0.1, (100, 2)) + 9 * (clusters == minority_id)[:, None]
+
+                    analyzer = ClusteringAnalyzer()
+                    assigned_clean, poison_clusters, report = analyzer.analyze_by_silhouette_score(
+                        [clusters], [activations]
+                    )
+
+                    # Every sample is labelled: 0 in the suspicious cluster, 1 everywhere else.
+                    expected = np.ones(100)
+                    if suspicious:
+                        expected[:minority] = 0
+                    np.testing.assert_array_equal(assigned_clean[0].astype(float), expected)
+                    self.assertEqual(poison_clusters[0][minority_id], int(suspicious))
+                    self.assertEqual(poison_clusters[0][1 - minority_id], 0)
+                    self.assertEqual(report["class_0"]["suspicious"], suspicious)
+
     @unittest.expectedFailure
     def test_relative_size_analyzer_three(self):
         nb_clusters = 3
